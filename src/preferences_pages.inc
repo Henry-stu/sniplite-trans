@@ -284,6 +284,13 @@ static int compose_page(int which, int width, bool create)
         full(f, PREF_LIVE, ROW_CHECK, T(P_PICK_LIVE), 32);
         full(f, PREF_PICK_KEYS, ROW_ACTION, T(P_PICK_KEYS), 32);
         break;
+    case PG_AI:
+        head_help(f, T(AI_TITLE), S_AI_NOTE);
+        pair(f, PREF_AI_URL_LABEL, T(AI_URL_LABEL), PREF_AI_URL, ROW_EDIT, NULL);
+        pair(f, PREF_AI_MODEL_LABEL, T(AI_MODEL_LABEL), PREF_AI_MODEL, ROW_EDIT, NULL);
+        pair(f, PREF_AI_KEY_LABEL, T(AI_KEY_LABEL), PREF_AI_KEY, ROW_EDIT, NULL);
+        full(f, PREF_AI_APPLY, ROW_ACTION, T(P_APPLY), 32);
+        break;
     case PG_HOTKEYS:
         head_help(f, T(P_GLOBAL), S_H_HINT);
         for (int i = 1; i < HK_COUNT; i++)

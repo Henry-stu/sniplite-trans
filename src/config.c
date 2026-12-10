@@ -1,5 +1,6 @@
 /* Settings file and hotkey names. Without sniplite.ini everything uses the defaults. */
 #include "config.h"
+#include "ai.h"
 #include "ini.h"
 #include "ov_layout.inc"
 #include "lang.h"
@@ -553,6 +554,23 @@ bool config_set_swatch(int slot, uint32_t rgb)
     WCHAR value[7];
     wsprintfW(value, L"%06X", (unsigned)rgb);
     return save_one(swatch_keys[slot], value);
+}
+
+/* The translation service: address, model, and the key. A NULL key keeps the stored one;
+ * an empty one forgets it. Only the DPAPI-sealed form ever reaches the file. */
+bool config_set_ai(const WCHAR *url, const WCHAR *model, const WCHAR *key_plain)
+{
+    IniEdit edits[3];
+    WCHAR hex[AI_KEY_HEX];
+    int n = 0;
+    edits[n++] = (IniEdit){L"ai_url", url ? url : L""};
+    edits[n++] = (IniEdit){L"ai_model", model ? model : L""};
+    if (key_plain) {
+        if (!ai_key_seal(key_plain, hex, COUNTOF(hex)))
+            return false;
+        edits[n++] = (IniEdit){L"ai_key", hex};
+    }
+    return save_edits(edits, n, false);
 }
 
 bool config_set_color_hex(bool on) { return save_one(L"color_hex", on ? L"1" : L"0"); }

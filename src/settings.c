@@ -37,9 +37,9 @@ typedef LRESULT(WINAPI *PFN_DefSubclassProc)(HWND, UINT, WPARAM, LPARAM);
 #define WM_APP_LAYOUT_PAGES (WM_APP + 28) /* after Windows has scaled the dialog and its controls */
 #define WM_APP_LANGUAGE (WM_APP + 32)     /* apply a selection after the native combo returns */
 
-enum { PG_GENERAL, PG_CAPTURE, PG_PIN, PG_PICKER, PG_OCR, PG_HOTKEYS, PG_UPDATE, PG_ABOUT, PG_COUNT };
+enum { PG_GENERAL, PG_CAPTURE, PG_PIN, PG_PICKER, PG_OCR, PG_AI, PG_HOTKEYS, PG_UPDATE, PG_ABOUT, PG_COUNT };
 static const int kTabLabels[PG_COUNT] = {S_TAB_GENERAL, S_TAB_CAPTURE, S_G_PINS_GROUP, S_P_PICKER,
-                                         S_TAB_OCR,     S_TAB_HOTKEYS, S_TAB_UPDATE,   S_TAB_ABOUT};
+                                         S_TAB_OCR,     S_AI_TITLE,    S_TAB_HOTKEYS,  S_TAB_UPDATE, S_TAB_ABOUT};
 static const WCHAR kViewport[] = L"sniplite.settings.viewport";
 
 static struct {
@@ -907,6 +907,21 @@ static void page_command(HWND page, int id, int code, HWND ctl)
         SetFocus(field);
         return;
     }
+    case PREF_AI_APPLY: {
+        WCHAR key[AI_KEY_CAP];
+        GetDlgItemTextW(page, PREF_AI_URL, S.cfg.ai_url, COUNTOF(S.cfg.ai_url));
+        GetDlgItemTextW(page, PREF_AI_MODEL, S.cfg.ai_model, COUNTOF(S.cfg.ai_model));
+        GetDlgItemTextW(page, PREF_AI_KEY, key, COUNTOF(key));
+        if (!config_set_ai(S.cfg.ai_url, S.cfg.ai_model, key)) {
+            show_tip(GetDlgItem(page, PREF_AI_KEY), T(AI_KEY_FAILED), true);
+            break;
+        }
+        SetDlgItemTextW(page, PREF_AI_KEY, L"");   /* saved: the box stays empty */
+        config_load(&S.cfg);
+        S.saved = S.cfg;
+        show_tip(ctl, T(P_SAVED), true);
+        break;
+    }
     case PREF_LIVE:
         S.cfg.picker_live = IsDlgButtonChecked(page, PREF_LIVE) == BST_CHECKED;
         apply();
@@ -1624,6 +1639,16 @@ static void populate_page(int i)
         CheckDlgButton(p, PREF_PICK_FMT, S.cfg.color_hex);
         CheckDlgButton(p, PREF_PICK_FMT + 60, !S.cfg.color_hex);
         break;
+    case PG_AI: {
+        SetDlgItemTextW(p, PREF_AI_URL, S.cfg.ai_url);
+        SetDlgItemTextW(p, PREF_AI_MODEL, S.cfg.ai_model);
+        HWND key = GetDlgItem(p, PREF_AI_KEY);
+        SetDlgItemTextW(p, PREF_AI_KEY, L"");   /* stored, never shown */
+        SendMessageW(key, EM_SETLIMITTEXT, AI_KEY_CAP - 1, 0);
+        SendMessageW(key, EM_SETPASSWORDCHAR, 0x25CF, 0);
+        InvalidateRect(key, NULL, TRUE);
+        break;
+    }
     case PG_HOTKEYS:
         show_hotkeys();
         for (int k = 0; k < BK_COUNT; k++)

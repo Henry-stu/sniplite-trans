@@ -70,6 +70,7 @@ bool config_create(const Config *defaults);  /* write an editable template if th
 bool config_set_pin_top(bool on);            /* from a pin's menu */
 bool config_disable_exit_ask(bool right_click);           /* from the confirmation itself */
 bool config_set_last_dir(const WCHAR *dir);  /* after the save dialog closes */
+bool config_set_ai(const WCHAR *url, const WCHAR *model, const WCHAR *key_plain);
 bool config_set_color_hex(bool on);          /* from the color picker */
 bool config_set_swatch(int slot, uint32_t rgb);
 bool config_save_toolbar(const int choices[TOOL_PREF_COUNT], unsigned changed);

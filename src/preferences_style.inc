@@ -24,6 +24,13 @@ enum {
     PREF_REC_BORDER,
     PREF_ROTATE,
     PREF_REMEMBER_TOOLS,
+    PREF_AI_URL_LABEL,
+    PREF_AI_URL,
+    PREF_AI_MODEL_LABEL,
+    PREF_AI_MODEL,
+    PREF_AI_KEY_LABEL,
+    PREF_AI_KEY,
+    PREF_AI_APPLY,
     PREF_BIND = 3200,
     PREF_HELP = 6000
 };
@@ -209,6 +216,12 @@ static void glyph_draw(HDC dc, int page)
         GLYPH_PATH({17, 20}, {21, 20}, {21, 16});
         glyph_line(dc, 8, 9, 16, 9);
         glyph_line(dc, 12, 9, 12, 16);
+        break;
+    case PG_AI: /* two arrows: one side into the other */
+        GLYPH_PATH({4, 8}, {17, 8});
+        GLYPH_PATH({13, 4}, {17, 8}, {13, 12});
+        GLYPH_PATH({20, 16}, {7, 16});
+        GLYPH_PATH({11, 12}, {7, 16}, {11, 20});
         break;
     case PG_HOTKEYS:
         RoundRect(dc, 20, 55, 220, 187, 32, 32);
