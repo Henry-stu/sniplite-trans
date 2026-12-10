@@ -41,15 +41,18 @@
         .long 0x41633333, 0x41233333
         .byte 0, 0, 0, 0
 .Lic_pen:
-        .byte 1, 8, 0, 0
-        .long 0x40400000, 0x41500000
-        .long 0x40A00000, 0x41280000
-        .long 0x40E00000, 0x4119999A
-        .long 0x41100000, 0x41300000
-        .long 0x41300000, 0x41500000
-        .long 0x41500000, 0x4149999A
-        .long 0x41700000, 0x4119999A
-        .long 0x41880000, 0x40E00000
+        .byte 1, 11, 0, 0          /* the pen's outline, closed */
+        .long 0x4145B780, 0x3F857DBF
+        .long 0x416A45A2, 0x3BF9096C
+        .long 0x41802787, 0x3E418937
+        .long 0x4189C77A, 0x3F62339C
+        .long 0x419E7CEE, 0x407EC3CA
+        .long 0x419FC189, 0x40B2DFA4
+        .long 0x419B3333, 0x40E34D6A
+        .long 0x40D706F7, 0x419ED4FE
+        .long 0x3F1FB7E9, 0x419D7D8B
+        .long 0x3E45A1CB, 0x4198126F
+        .long 0x4145B780, 0x3F857DBF
         .byte 0, 0, 0, 0
 .Lic_marker:
         .byte 1, 2, 3, 1
@@ -235,17 +238,17 @@
 /* long screenshot: a frame open at the bottom, and an arrow leaving it downwards */
 .Lic_long:
         .byte 1, 4, 0, 0
-        .long 0x40800000, 0x41100000
-        .long 0x40800000, 0x40400000
-        .long 0x41800000, 0x40400000
-        .long 0x41800000, 0x41100000
+        .long 0x40400000, 0x41180000
+        .long 0x40400000, 0x40200000
+        .long 0x41880000, 0x40200000
+        .long 0x41880000, 0x41180000
         .byte 1, 2, 0, 0
-        .long 0x41200000, 0x40F00000
-        .long 0x41200000, 0x41880000
+        .long 0x41200000, 0x40E00000
+        .long 0x41200000, 0x41840000
         .byte 1, 3, 0, 0
-        .long 0x40D00000, 0x41580000
+        .long 0x40C66666, 0x41433333
         .long 0x41200000, 0x41880000
-        .long 0x41580000, 0x41580000
+        .long 0x415CCCCD, 0x41433333
         .byte 0, 0, 0, 0
 /* to the front: an arrow up to a line at the top */
 .Lic_front:

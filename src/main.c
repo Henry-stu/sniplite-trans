@@ -2375,7 +2375,7 @@ void picker_readout(unsigned rgb, WCHAR *first, WCHAR *second)
 }
 /* Geometry, rendering and hit testing consume the same visible order. */
 static const signed char bar_order[] = {
-    T_RECT, T_LINE, T_PEN, T_MOSAIC, T_TEXT, T_NUMBER, T_SPOT,
+    T_RECT, T_LINE, T_PEN, T_MOSAIC, T_TEXT, T_NUMBER,
     -1, B_UNDO, B_REDO, -1, B_LONG, B_TRANS, B_OCR, B_PIN, B_SAVE, B_OK
 };
 _Static_assert(COUNTOF(bar_order) == TB_ITEMS, "toolbar capacity");
@@ -2818,7 +2818,7 @@ static void update_toolbar_labels(const Config *cfg)
         [BK_UNDO] = B_UNDO,
         [BK_REDO] = B_REDO,        [BK_RECT] = T_RECT, [BK_ELLIPSE] = T_ELLIPSE, [BK_LINE] = T_LINE,
         [BK_ARROW] = T_ARROW,      [BK_PEN] = T_PEN,   [BK_MARKER] = T_MARKER,   [BK_MOSAIC] = T_MOSAIC,
-        [BK_NUMBER] = T_NUMBER,    [BK_TEXT] = T_TEXT, [BK_SPOT] = T_SPOT,       [BK_LENS] = T_LENS};
+        [BK_NUMBER] = T_NUMBER,    [BK_TEXT] = T_TEXT, [BK_LENS] = T_LENS};
     for (int i = 0; i < BK_COUNT; i++) {
         int id = ids[i];
         if (!id)
@@ -2891,7 +2891,7 @@ int overlay_more(void)
     HMENU menu = CreatePopupMenu();
     if (!menu)
         return 0;
-    static const uint8_t tools[] = {T_ELLIPSE, T_LINE, T_MARKER, T_NUMBER, T_SPOT, T_LENS};
+    static const uint8_t tools[] = {T_ELLIPSE, T_LINE, T_MARKER, T_NUMBER, T_LENS};
     int tool = *(int *)(O + OV_TOOL);
     for (int i = 0; i < COUNTOF(tools); ++i)
         capture_menu_item(menu, tools[i], S_TIP_TOOL1 + tools[i] - T_RECT, tool == tools[i] ? MF_CHECKED : 0);
