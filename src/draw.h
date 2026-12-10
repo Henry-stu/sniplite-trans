@@ -53,6 +53,7 @@ enum {
     IC_RANDOM_MOSAIC, IC_SAMPLER,
     IC_PLAY, IC_PAUSE, IC_STOP, IC_TRASH, IC_CURSOR, IC_VOLUME, IC_VOLUME_OFF, IC_MIC, IC_MIC_OFF,
     IC_STAR, IC_ARROW_UNIFORM,
+    IC_TRANS, /* the picture's text, translated: drawn last so the ids above keep their numbers */
 };
 /* Draw a toolbar icon into the box (x, y, size, size). */
 void d_icon(const Surf *s, int icon, float x, float y, float size, uint32_t c);

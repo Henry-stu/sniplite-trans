@@ -3919,7 +3919,7 @@ ENDF
         .quad .Lic_random_mosaic, .Lic_sampler
         .quad .Lic_play, .Lic_pause, .Lic_stop, .Lic_trash, .Lic_cursor, .Lic_volume, .Lic_volume_off
         .quad .Lic_mic, .Lic_mic_off
-        .quad .Lic_star, .Lic_arrow_uniform
+        .quad .Lic_star, .Lic_arrow_uniform, .Lic_trans
 .Lic_table_end:
         .balign 4
 #include "draw_icons.inc"

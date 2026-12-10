@@ -979,10 +979,15 @@ SFUNC tip_text
         mov rax,qword ptr [rax+rcx*8]
         test rax,rax
         jnz 9f
-8:      cmp ecx, B_MORE
+8:      cmp ecx, B_TRANS
+        je .Ltip_trans
+        cmp ecx, B_MORE
         jne 6f
         TR rax, TIP_MORE
 9:      ret
+.Ltip_trans:
+        TR rax, TIP_TRANS
+        ret
 6:
         lea eax, [rcx - T_RECT]
         cmp eax, T_LAST - T_RECT
@@ -5554,8 +5559,12 @@ FUNC draw_toolbar
         mov edx, DIC_MORE
         jmp 8f
 17:     cmp ebp, B_RANDOM_MOSAIC
-        jne .Ldt_cmd
+        jne 18f
         mov edx, DIC_RANDOM_MOSAIC
+        jmp 8f
+18:     cmp ebp, B_TRANS
+        jne .Ldt_cmd
+        mov edx, 38                             /* IC_TRANS, past the icons B_UNDO..B_GIF cover */
         jmp 8f
 .Ldt_cmd:
         lea ecx, [rbp - B_UNDO]

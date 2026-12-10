@@ -83,7 +83,7 @@
 #define B_MORE                       33
 #define B_VARIANTS                   34 /* wide type selector after the size controls */
 #define B_TRANS                      35 /* the picture's text, translated over it: a menu item, never a button */
-#define TB_ITEMS                     20 /* main row entries including separators */
+#define TB_ITEMS                     19 /* main row entries including separators */
 #define B_SIZE                       40
 #define B_FINE                       58
 #define B_RANDOM_MOSAIC              59
