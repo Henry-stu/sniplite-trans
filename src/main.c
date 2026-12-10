@@ -13,7 +13,6 @@
 #include "overlay.h"
 #include "ov_rot.h"
 #include "pin.h"
-#include "rec.h"
 #include "settings.h"
 #include "shot.h"
 #include "update.h"
@@ -31,7 +30,6 @@
 #define WM_APP_ALSO_FAILED (WM_APP + 6)
 #define WM_APP_SAVE_TOOLS (WM_APP + 35)
 #define EXIT_PENDING (IPC_PENDING - IPC_BASE) /* cmd_run: the answer comes when the capture is over */
-#define WM_APP_REC_DONE (WM_APP + 7) /* wParam 1: the helper could not be started; else lParam = RecDone* */
 #define TIMER_MENU_CAPTURE 1
 #define TIMER_UPDATE 2
 #define TIMER_THEME 3 /* a theme that changed during a capture waits for its end */
@@ -525,7 +523,7 @@ static void status_text(Str *out)
     static const int labels[HK_COUNT] = {
         [HK_CAPTURE] = S_ST_HK_CAPTURE, [HK_COPY] = S_ST_HK_COPY, [HK_QUICK] = S_ST_HK_QUICK,
         [HK_PIN] = S_ST_HK_PIN, [HK_TOGGLE] = S_ST_HK_TOGGLE, [HK_PICK] = S_ST_HK_PICK,
-        [HK_RECORD] = S_ST_HK_RECORD, [HK_OCR] = S_ST_HK_OCR, [HK_OCRCOPY] = S_ST_HK_OCRCOPY,
+        [HK_OCR] = S_ST_HK_OCR, [HK_OCRCOPY] = S_ST_HK_OCRCOPY,
         [HK_WINDOW] = S_H_WINDOW, [HK_LONG] = S_H_LONG};
     str_addf(out, T(ST_RUNNING), SNIPLITE_VERSION, GetCurrentProcessId());
     for (int id = 1; id < HK_COUNT; id++) {
@@ -554,7 +552,7 @@ static void status_text(Str *out)
 static void status_json(Str *out)
 {
     static const WCHAR *keys[HK_COUNT] = {NULL,      L"capture",     L"copy",   L"quick", L"pin",
-                                          L"toggle_pins", L"picker", L"record", L"ocr", L"ocr_copy", L"window", L"long"};
+                                          L"toggle_pins", L"picker", L"ocr", L"ocr_copy", L"window", L"long"};
     str_addf(out, L"{\"running\":true,\"version\":\"%s\",\"pid\":%lu,\"backend\":\"%s\",\"capturing\":%s,\"pins\":%d,",
              SNIPLITE_VERSION, GetCurrentProcessId(), shot_backend(), ov_active() ? L"true" : L"false", pin_count());
     str_add(out, L"\"hotkeys\":{");
@@ -788,7 +786,6 @@ static void hotkeys_configure(const Config *config)
 }
 
 static void update_toolbar_labels(const Config *cfg);
-static HWND tray_recorder(void);
 bool picker_live;
 BYTE picker_feedback;
 static WCHAR picked_value[40];
@@ -826,11 +823,6 @@ static void apply_config(const Config *in)
     } else if (!check && D.update_timer) {
         KillTimer(D.hwnd, TIMER_UPDATE);
         D.update_timer = false;
-    }
-    if (D.cfg.rec_border != c->rec_border) {
-        HWND recorder = tray_recorder();
-        if (recorder)
-            PostMessageW(recorder, REC_WM_BORDER, c->rec_border, 0);
     }
     D.cfg = *c;
     tray_refresh_tip();
@@ -1304,7 +1296,7 @@ static int cmd_run(int argc, WCHAR **argv, const WCHAR *cwd, HWND reply, Str *ou
      * `settings about`: on that tab */
     if (arg_eq(c, L"_again") || arg_eq(c, L"settings")) {
         static const WCHAR *pages[] = {L"general", L"capture", L"hotkeys", L"advanced", L"update",
-                                       L"ocr",     L"about",   L"record",  L"pin",      L"picker"};
+                                       L"ocr",     L"about",    L"pin",      L"picker"};
         const WCHAR *page = NULL;
         for (int i = 0; argc > 1 && i < COUNTOF(pages); i++)
             if (arg_eq(argv[1], pages[i]))
@@ -2088,14 +2080,10 @@ static void once_check(void)
         PostMessageW(D.hwnd, WM_APP_CAPTURE_END, 1, 0);
 }
 
-static volatile LONG g_rec_busy; /* a recording is starting or running: its helper process, until it ends */
-static volatile LONG g_rec_pid;  /* the helper this daemon launched */
-static HANDLE g_rec_cancel; /* signaled when the daemon exits during a recording */
-
 /* Is anything left? */
 static bool once_busy(void)
 {
-    return K.phase != CAP_NONE || ov_active() || pin_count() || D.settings || D.helpers || g_rec_busy;
+    return K.phase != CAP_NONE || ov_active() || pin_count() || D.settings || D.helpers;
 }
 
 /* Opened by hand, as the Startup folder's shortcut opens it too, without arguments: was it that shortcut? Windows
@@ -2114,147 +2102,6 @@ static bool from_startup(void)
     }
     return false;
 }
-
-/* ---- recording: the selection, encoded through a helper ---------------------------------- */
-
-/* What the thread that starts the recorder is given. The name and the folder come from the
- * window thread, so that the settings are read where they are changed. */
-typedef struct {
-    int x, y, w, h;
-    POINT at;
-    HANDLE stop;
-    WCHAR name[NAME_CAP];
-    WCHAR dir[MAX_PATH];
-    bool gif;
-} RecStart;
-
-/* What that thread tells the window thread when the helper has ended. */
-typedef struct {
-    int code;
-    POINT at;
-    RecOutput output;
-} RecDone;
-
-static const WCHAR *rec_ext(int format)
-{
-    return format == REC_FORMAT_WMV ? L".wmv" : format == REC_FORMAT_GIF ? L".gif" : L".mp4";
-}
-
-/* The file's path: as the settings say, on the desktop when they say nothing; a second
- * recording with the same name gets a number when the helper publishes it. */
-static bool rec_path(const RecStart *rs, int format, WCHAR *path, int cap)
-{
-    WCHAR dir[MAX_PATH * 2];
-    if (rs->dir[0])
-        lstrcpynW(dir, rs->dir, COUNTOF(dir));
-    else if (!shell_folder(CSIDL_DESKTOPDIRECTORY, dir))
-        return false;
-    if (!ensure_folder(dir, COUNTOF(dir)))
-        return false;
-    int n = lstrlenW(dir), name = lstrlenW(rs->name);
-    bool slash = n && path_slash(dir[n - 1]);
-    if (n + name + (slash ? 9 : 10) >= cap)
-        return false;
-    wsprintfW(path, L"%s%s%s%s", dir, slash ? L"" : L"\\", rs->name, rec_ext(format));
-    return true;
-}
-
-/* Starting the helper takes some milliseconds, and a folder on a network can take more:
- * neither happens in the window thread. The helper is a process, so its DXGI and Media
- * Foundation DLLs never enter this one. */
-static DWORD WINAPI rec_start_thread(void *arg)
-{
-    RecStart *rs = arg;
-    WCHAR exe[MAX_PATH], path[2 * MAX_PATH] = L"", cmd[1024];
-    DWORD n = GetModuleFileNameW(NULL, exe, COUNTOF(exe));
-    /* The last recorder may have saved options before its recording was discarded. */
-    Config cfg;
-    config_load(&cfg);
-    int format = rs->gif ? REC_FORMAT_GIF : cfg.rec_format;
-    bool ok = n && n < COUNTOF(exe) && rec_path(rs, format, path, COUNTOF(path));
-    if (ok) {
-        SECURITY_ATTRIBUTES sa = {sizeof sa, NULL, TRUE};
-        HANDLE result = CreateFileMappingW(INVALID_HANDLE_VALUE, &sa, PAGE_READWRITE, 0, sizeof(RecOutput), NULL);
-        const RecOutput *out = result ? MapViewOfFile(result, FILE_MAP_READ, 0, 0, sizeof *out) : NULL;
-        wsprintfW(cmd, L"\"%s\" --record %d %d %d %d \"%s\" %d %d %d %d %d %d %d", exe, rs->x, rs->y, rs->w, rs->h, path,
-                  (int)(INT_PTR)rs->stop, (int)(INT_PTR)result, (int)(INT_PTR)D.hwnd,
-                  cfg.recording.fps, cfg.recording.quality, cfg.recording.kbps, cfg.rec_border);
-        STARTUPINFOW si = {sizeof si};
-        PROCESS_INFORMATION pi;
-        si.dwFlags = STARTF_FORCEOFFFEEDBACK;
-        HANDLE handles[] = {rs->stop, result};
-        ok = out && spawn_inheriting(exe, cmd, &si, handles, COUNTOF(handles), &pi);
-        if (ok) {
-            InterlockedExchange(&g_rec_pid, (LONG)pi.dwProcessId);
-            PostMessageW(D.hwnd, WM_APP_REC_CHANGED, 0, 0);
-            CloseHandle(pi.hThread);
-            WaitForSingleObject(pi.hProcess, INFINITE);
-            InterlockedExchange(&g_rec_pid, 0);
-            PostMessageW(D.hwnd, WM_APP_REC_CHANGED, 0, 0);
-            DWORD code = 1;
-            GetExitCodeProcess(pi.hProcess, &code);
-            CloseHandle(pi.hProcess);
-            RecDone *d = mem_alloc(sizeof *d);
-            if (d) {
-                d->code = (int)code;
-                d->at = rs->at;
-                d->output = *out;
-            }
-            if (!PostMessageW(D.hwnd, WM_APP_REC_DONE, 0, (LPARAM)d) && d) /* without d too: the recording is over */
-                mem_free(d);
-        }
-        if (out)
-            UnmapViewOfFile(out);
-        if (result)
-            CloseHandle(result);
-    }
-    mem_free(rs);
-    if (!ok)
-        PostMessageW(D.hwnd, WM_APP_REC_DONE, 1, 0);
-    return 0;
-}
-
-/* Called by the capture overlay (ov_show.S) with the selection in screen coordinates. */
-static bool record_start(int x, int y, int w, int h, bool gif)
-{
-    POINT at = {x + w / 2, y + h / 2};
-    if (w < 2 || h < 2)
-        return false;
-    if (InterlockedExchange(&g_rec_busy, 1)) { /* one recording at a time */
-        notice_corner(T(REC_BUSY), L"", at, 2000);
-        return false;
-    }
-    RecStart *rs = mem_alloc(sizeof *rs);
-    SECURITY_ATTRIBUTES sa = {sizeof sa, NULL, TRUE};
-    HANDLE stop = rs ? CreateEventW(&sa, TRUE, FALSE, NULL) : NULL;
-    if (!stop) {
-        mem_free(rs);
-        InterlockedExchange(&g_rec_busy, 0);
-        notice_corner(T(REC_FAILED), L"", at, 4000);
-        return false;
-    }
-    rs->x = x, rs->y = y, rs->w = w, rs->h = h;
-    rs->at = at;
-    rs->stop = stop;
-    rs->gif = gif;
-    file_name(rs->name, at);
-    lstrcpynW(rs->dir, D.cfg.rec_dir[0] ? D.cfg.rec_dir : D.cfg.save_dir, COUNTOF(rs->dir));
-    HANDLE th = CreateThread(NULL, 0, rec_start_thread, rs, 0, NULL);
-    if (th) {
-        g_rec_cancel = stop;
-        CloseHandle(th);
-        return true;
-    }
-    CloseHandle(stop);
-    mem_free(rs);
-    InterlockedExchange(&g_rec_busy, 0);
-    notice_corner(T(REC_FAILED), L"", at, 4000);
-    return false;
-}
-
-bool record_begin(int x, int y, int w, int h) { return record_start(x, y, w, h, false); }
-
-bool record_begin_gif(int x, int y, int w, int h) { return record_start(x, y, w, h, true); }
 
 /* ---- leaving a capture ---------------------------------------------------------------------- */
 
@@ -2551,8 +2398,7 @@ void invalidate_capture_order(void)
 
 void prepare_capture_order(void)
 {
-    bool can_record = !image_editing && !g_rec_busy;
-    int mode = (ocr_there ? 1 : 0) | (image_editing ? 2 : 0) | (can_record ? 4 : 0);
+    int mode = (ocr_there ? 1 : 0) | (image_editing ? 2 : 0);
     if (!order_dirty && mode == order_mode)
         return;
     order_dirty = false;
@@ -2565,7 +2411,7 @@ void prepare_capture_order(void)
     for (int i = 0; i < TB_ITEMS; ++i) {
         int id = bar_order[i];
         if (((id == B_OCR || id == B_OCRCOPY || id == B_TRANS) && !ocr_there) ||
-            (id == B_LONG && image_editing) || (id == B_REC && !can_record))
+            (id == B_LONG && image_editing))
             continue;
         if (i < 3) id = session_tools[i];
         capture_order[capture_count++] = id;
@@ -2807,8 +2653,7 @@ static bool toolbar_enabled(int id)
     if (id == B_FINE && size_tool() == T_LENS && lens_slider_max() <= 0)
         return false;
     uint64_t key = *(const uint64_t *)(O + OV_VIS + VIS_TB_KEY);
-    return ((id != B_REC && id != B_GIF) || !g_rec_busy) &&
-           ((id != B_UNDO && id != B_REDO && id != B_FRONT && id != B_BACK) || (key & (UINT64_C(1) << (id + 4))));
+    return ((id != B_UNDO && id != B_REDO && id != B_FRONT && id != B_BACK) || (key & (UINT64_C(1) << (id + 4))));
 }
 
 /* The first press of a Windows double-click is delivered as a normal click.
@@ -2969,7 +2814,7 @@ static void update_toolbar_labels(const Config *cfg)
     static WCHAR labels[BK_COUNT][128];
     static const BYTE ids[BK_COUNT] = {
         [BK_COPY] = B_OK,          [BK_SAVE] = B_SAVE, [BK_PIN] = B_PIN,         [BK_OCR] = B_OCR,
-        [BK_OCR_COPY] = B_OCRCOPY, [BK_LONG] = B_LONG, [BK_RECORD] = B_REC,      [BK_GIF] = B_GIF,
+        [BK_OCR_COPY] = B_OCRCOPY, [BK_LONG] = B_LONG,
         [BK_UNDO] = B_UNDO,
         [BK_REDO] = B_REDO,        [BK_RECT] = T_RECT, [BK_ELLIPSE] = T_ELLIPSE, [BK_LINE] = T_LINE,
         [BK_ARROW] = T_ARROW,      [BK_PEN] = T_PEN,   [BK_MARKER] = T_MARKER,   [BK_MOSAIC] = T_MOSAIC,
@@ -3063,7 +2908,6 @@ int overlay_more(void)
         }
         if (!image_editing) {
             capture_menu_item(menu, B_LONG, S_TIP_LONG, 0);
-            capture_menu_item(menu, B_REC, S_TIP_REC, g_rec_busy ? MF_GRAYED : 0);
         }
     }
 
@@ -3081,41 +2925,14 @@ enum {
     TM_CAPTURE = 1,
     TM_PIN,
     TM_PICK,
-    TM_GIF,
-    TM_RECORD,
     TM_TOGGLE,
     TM_CLOSE_PINS,
     TM_DISABLE_HK,
     TM_SETTINGS,
     TM_HELP,
     TM_EXIT,
-    TM_REC_PAUSE,
-    TM_REC_RESUME,
-    TM_REC_END
 };
 
-/* Private copies and --once processes can record on the same desktop. */
-static HWND tray_recorder(void)
-{
-    DWORD pid = (DWORD)InterlockedCompareExchange(&g_rec_pid, 0, 0);
-    HWND h = NULL;
-    if (!pid)
-        return NULL;
-    while ((h = FindWindowExW(NULL, h, REC_CLASS, NULL))) {
-        DWORD owner = 0;
-        GetWindowThreadProcessId(h, &owner);
-        if (owner == pid)
-            return h;
-    }
-    return NULL;
-}
-
-static int tray_rec_state(HWND h)
-{
-    return h ? (int)(INT_PTR)GetPropW(h, REC_STATE_PROP) : REC_IDLE;
-}
-
-static int tray_menu_rec_state = -1; /* snapshot while TrackPopupMenu runs */
 
 static void menu_item(HMENU m, UINT id, const WCHAR *text, int hk, bool enabled)
 {
@@ -3129,23 +2946,12 @@ static void menu_item(HMENU m, UINT id, const WCHAR *text, int hk, bool enabled)
 
 static void tray_menu(POINT at)
 {
-    if (tray_menu_rec_state != -1)
-        return;
     HMENU m = CreatePopupMenu();
     if (!m)
         return;
     menu_item(m, TM_CAPTURE, T(M_CAPTURE), HK_CAPTURE, true);
     menu_item(m, TM_PIN, T(M_PIN), HK_PIN, true);
     menu_item(m, TM_PICK, T(SC_PICKER), HK_PICK, true);
-    menu_item(m, TM_GIF, T(SC_GIF), 0, !g_rec_busy);
-    menu_item(m, TM_RECORD, T(SC_REC), HK_RECORD, !g_rec_busy);
-    HWND recorder = tray_recorder();
-    int state = tray_rec_state(recorder);
-    if (state == REC_RUNNING || state == REC_ON_PAUSE) {
-        bool paused = state == REC_ON_PAUSE;
-        menu_item(m, paused ? TM_REC_RESUME : TM_REC_PAUSE, paused ? T(REC_TRAY_RESUME) : T(REC_TRAY_PAUSE), 0, true);
-        menu_item(m, TM_REC_END, T(REC_TRAY_END), 0, true);
-    }
     if (pin_count()) {
         HMENU pins = CreatePopupMenu();
         if (pins) {
@@ -3164,10 +2970,8 @@ static void tray_menu(POINT at)
     SetMenuDefaultItem(m, TM_CAPTURE, FALSE); /* bold: what a left click does */
     SetForegroundWindow(D.hwnd);              /* so the menu closes when clicking elsewhere */
     UINT align = GetSystemMetrics(SM_MENUDROPALIGNMENT) ? TPM_RIGHTALIGN : TPM_LEFTALIGN;
-    tray_menu_rec_state = state;
     int cmd = TrackPopupMenu(m, TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON | align | TPM_BOTTOMALIGN, at.x, at.y,
                              0, D.hwnd, NULL);
-    tray_menu_rec_state = -1;
     PostMessageW(D.hwnd, WM_NULL, 0, 0);
     DestroyMenu(m);
     switch (cmd) {
@@ -3180,21 +2984,6 @@ static void tray_menu(POINT at)
     case TM_PICK:
         if (!ov_active())
             ov_begin_pick();
-        break;
-    case TM_GIF:
-        if (!ov_active() && !g_rec_busy)
-            ov_begin_gif();
-        break;
-    case TM_RECORD:
-        if (!ov_active() && !g_rec_busy)
-            ov_begin_record();
-        break;
-    case TM_REC_PAUSE:
-    case TM_REC_RESUME:
-    case TM_REC_END:
-        if (recorder && recorder == tray_recorder() && tray_rec_state(recorder) != REC_IDLE)
-            PostMessageW(recorder, REC_WM_CONTROL,
-                         cmd == TM_REC_END ? REC_CTL_END : cmd == TM_REC_PAUSE ? REC_CTL_PAUSE : REC_CTL_RESUME, 0);
         break;
     case TM_TOGGLE:
         pin_toggle_all();
@@ -3221,42 +3010,6 @@ static void tray_menu(POINT at)
     }
 }
 
-/* WM_APP_REC_DONE: a recording is over (its file and where to say so in d), or it could not start (failed). */
-static __attribute__((noinline)) void rec_message(WPARAM failed, LPARAM lp)
-{
-    RecDone *d = (RecDone *)lp;
-    if (failed) {
-        POINT at = {0, 0};
-        GetCursorPos(&at);
-        notice_corner(T(REC_FAILED), L"", at, 4000);
-    } else if (d) {
-        if (d->output.path[0]) {
-            bool complete = d->code == EXIT_OK;
-            const WCHAR *title = complete ? T(REC_SAVED) : T(REC_INTERRUPTED);
-            WCHAR summary[96];
-            bool missing = d->output.requested_audio != d->output.active_audio;
-            if (missing) {
-                if (d->output.lost_audio)
-                    wsprintfW(summary, T(REC_AUD_PARTIAL), title, rec_audio_label(d->output.lost_audio));
-                else
-                    wsprintfW(summary, T(REC_AUD_RESULT), title, rec_audio_label(d->output.active_audio));
-                title = summary;
-            }
-            notice_corner(title, d->output.path, d->at, missing ? 6500 : complete ? 3000 : 4500);
-        } else if (d->code != EXIT_CANCELLED) {
-            notice_corner(T(REC_FAILED), L"", d->at, 4000);
-        }
-        mem_free(d);
-    }
-    if (D.once && (failed || d)) /* a once process: the notice is seen before the process goes */
-        notice_wait();
-    if (g_rec_cancel) {
-        CloseHandle(g_rec_cancel);
-        g_rec_cancel = NULL;
-    }
-    InterlockedExchange(&g_rec_busy, 0);
-    once_check();
-}
 
 static LRESULT CALLBACK daemon_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
 {
@@ -3353,9 +3106,6 @@ static LRESULT CALLBACK daemon_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
         } else if (wp == HK_LONG) {
             if (!ov_active())
                 ov_begin_long();
-        } else if (wp == HK_RECORD) {
-            if (!ov_active() && !g_rec_busy)
-                ov_begin_record();
         } else if (wp == HK_OCR || wp == HK_OCRCOPY) {
             ocr_capture(wp == HK_OCRCOPY);
         }
@@ -3378,8 +3128,6 @@ static LRESULT CALLBACK daemon_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
             front_check(NULL);
         return 0;
     case WM_CLOSE:
-        if (g_rec_cancel)
-            SetEvent(g_rec_cancel);
         ov_cancel();
         long_cancel();
         pin_close_all();
@@ -3400,21 +3148,6 @@ static LRESULT CALLBACK daemon_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
         return 0;
     }
     /* not a case of the switch: more cases there change the order of its tests, and put some before the capture key */
-    if (m == WM_APP_REC_DONE) {
-        rec_message(wp, lp);
-        return 0;
-    }
-    /* An already-open menu must not offer a stale action while the bar changes state. */
-    if (m == WM_APP_REC_CHANGED) {
-        HWND recorder = tray_recorder();
-        int state = tray_rec_state(recorder);
-        /* Catch a preference change made while the helper was starting. */
-        if (state != REC_IDLE)
-            PostMessageW(recorder, REC_WM_BORDER, D.cfg.rec_border, 0);
-        if (tray_menu_rec_state != -1 && state != tray_menu_rec_state)
-            EndMenu();
-        return 0;
-    }
     return DefWindowProcW(h, m, wp, lp);
 }
 
@@ -3567,10 +3300,6 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmdline, int show)
         return ocr_helper(argc, argv);
     if (argc > 2 && arg_eq(argv[1], L"--quick-save"))
         return quick_save(argv[2]);
-    if (argc > 1 && arg_eq(argv[1], L"--record"))
-        return rec_main(argc, argv);
-    if (argc > 1 && arg_eq(argv[1], L"--record-test"))
-        return rec_test_main(argc, argv);
     if (argc > 1 && arg_eq(argv[1], L"--uninstall-prepare"))
         return SNIPLITE_PORTABLE ? EXIT_USAGE : uninstall_prepare(argc > 2 ? argv[2] : NULL);
     if (argc > 1 && arg_eq(argv[1], L"--uninstall")) {

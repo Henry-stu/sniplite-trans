@@ -3,22 +3,10 @@
 #include "common.h"
 
 /* The two OCR shortcuts are registered only while the text recognition module is there. */
-enum { HK_CAPTURE = 1, HK_COPY, HK_QUICK, HK_PIN, HK_TOGGLE, HK_PICK, HK_RECORD, HK_OCR, HK_OCRCOPY, HK_WINDOW, HK_LONG, HK_COUNT };
-enum { REC_FORMAT_MP4, REC_FORMAT_WMV, REC_FORMAT_GIF, REC_FORMAT_COUNT };
-enum { REC_AUD_OFF = 0, REC_AUD_SYS = 1, REC_AUD_MIC = 2, REC_AUD_BOTH = REC_AUD_SYS | REC_AUD_MIC, REC_AUD_COUNT };
-enum { REC_QUALITY_AUTO, REC_QUALITY_SMALL, REC_QUALITY_HIGH, REC_QUALITY_CUSTOM, REC_QUALITY_COUNT };
-enum { REC_MIN_KBPS = 500, REC_MAX_KBPS = 100000 };
+enum { HK_CAPTURE = 1, HK_COPY, HK_QUICK, HK_PIN, HK_TOGGLE, HK_PICK, HK_OCR, HK_OCRCOPY, HK_WINDOW, HK_LONG, HK_COUNT };
 /* The translation service: an address, a model and a key. The key is kept as hex of what
  * DPAPI made of it, which is longer than the key itself. */
 enum { AI_URL_CAP = 192, AI_MODEL_CAP = 64, AI_KEY_CAP = 200, AI_KEY_HEX = 1152 };
-typedef struct {
-    int fps, quality, kbps;
-} RecOptions;
-extern const int rec_frame_rates[7];
-int rec_fps_index(int fps);
-int rec_fps_count(int format);
-int rec_fps_for_format(int format, int fps);
-bool rec_parse_kbps(const WCHAR *text, int *value);
 enum { THEME_AUTO, THEME_LIGHT, THEME_DARK }; /* the capture's bars: as Windows is set, or always one */
 /* the file names to choose from; at most so many characters of a program's name in front of one; room for the
  * longest, the program's name and its "_" included, with its 0 */
@@ -43,7 +31,6 @@ unsigned editor_binding(UINT vk, UINT mods);
 enum { TOOL_SHAPE, TOOL_STROKE, TOOL_BRUSH, TOOL_LINE_PATTERN, TOOL_ARROW_HEAD, TOOL_ARROW_PATTERN, TOOL_PREF_COUNT };
 typedef struct {
     Binding builtin[BK_COUNT];
-    WCHAR rec_previous[MAX_PATH];     /* retained when recordings follow the screenshot folder */
     UINT mod[HK_COUNT], vk[HK_COUNT]; /* index HK_*; vk 0 = no hotkey */
     bool gdi;                         /* GDI capture instead of DXGI */
     bool tray;                        /* show the notification-area icon */
@@ -57,15 +44,8 @@ typedef struct {
     bool remember_tools;
     int toolbar[TOOL_PREF_COUNT];
     bool picker_live;                 /* continuous sampling; off keeps the panel visible to remote viewers */
-    bool rec_border;                  /* outline the active recording area */
-    bool rec_cursor;                  /* capture the mouse cursor while recording */
-    bool rec_click_fx;                /* highlight left/right clicks while recording */
-    int rec_countdown;                /* countdown seconds before recording starts (0..9) */
-    int rec_audio;                    /* REC_AUD_* for MP4 recording */
     bool color_hex;                    /* a picked color is copied as #RRGGBB (else R, G, B) */
     bool block_fullscreen;            /* no hotkeys while the window in front fills its screen */
-    int rec_format;                   /* 0: MP4 (H.264), 1: WMV (WMV9), 2: GIF */
-    RecOptions recording;
     int theme;                        /* THEME_* */
     int detect;                       /* DETECT_* (ov_layout.inc) */
     int name;                         /* which of the NAME_COUNT file names (name_format) */
@@ -73,7 +53,6 @@ typedef struct {
     int app_title;                    /* and by what: 0 the program's name, 1 the window's title */
     bool open_capture;                /* sniplite opened by hand starts a capture, and quits when it is done */
     WCHAR save_dir[MAX_PATH];         /* default save location; empty: the desktop */
-    WCHAR rec_dir[MAX_PATH];          /* where recordings go; empty: save_dir, then the desktop */
     WCHAR last_dir[MAX_PATH];         /* the folder of the file last saved through the save dialog */
     WCHAR block_apps[256];            /* no hotkeys while a program of these is in front: file names, | between them */
     uint32_t palette[8];                  /* annotation swatches, in toolbar order (0xRRGGBB) */

@@ -5564,7 +5564,7 @@ FUNC draw_toolbar
         jmp 8f
 18:     cmp ebp, B_TRANS
         jne .Ldt_cmd
-        mov edx, 38                             /* IC_TRANS, past the icons B_UNDO..B_GIF cover */
+        mov edx, 38                             /* IC_TRANS, past the icons B_UNDO..B_LAST cover */
         jmp 8f
 .Ldt_cmd:
         lea ecx, [rbp - B_UNDO]

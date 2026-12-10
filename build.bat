@@ -30,7 +30,7 @@ windres --input-format=rc -O coff -I res -DSNIPLITE_CLI res\sniplite.rc build\cl
 set APP_SRC=src\start.S src\main.c src\cli.c src\process.c src\ov_base.S src\ov_edit.S ^
  src\ov_paint.S src\ov_show.S src\ov_input.S src\present.S src\shot.S src\draw.S src\pin.c src\image.S src\image_file.c ^
  src\config.c src\ini.c src\settings.c src\ripple.c src\util.c src\ipc.c src\lang.c src\crt.c ^
- src\ocr.c src\ocr_ui.c src\ocr_table.c src\ocr_get.c src\scroll.c src\snap.c src\rec.c src\rec_av.c src\hdr.c src\wgc.c src\image_edit.c src\ov_style.c src\ov_rot.c
+ src\ocr.c src\ocr_ui.c src\ocr_table.c src\ocr_get.c src\scroll.c src\snap.c src\hdr.c src\wgc.c src\image_edit.c src\ov_style.c src\ov_rot.c
 set APP_LIBS=%LDFLAGS% -lkernel32 -luser32 -lgdi32 -ldwmapi -limm32 -lshell32 -luuid -lgcc
 gcc %CF% -fno-function-sections -Wl,--subsystem,windows -o build\sniplite.exe %APP_SRC% src\update.c src\uninstall.c src\ai.c src\ov_tr.c build\sniplite.res %APP_LIBS% -lwinhttp -ladvapi32 || exit /b 1
 gcc %CF% -DCONSOLE -Wl,--subsystem,console -o build\sniplite.com src\start.S src\console.c src\process.c ^

@@ -37,8 +37,8 @@ typedef LRESULT(WINAPI *PFN_DefSubclassProc)(HWND, UINT, WPARAM, LPARAM);
 #define WM_APP_LAYOUT_PAGES (WM_APP + 28) /* after Windows has scaled the dialog and its controls */
 #define WM_APP_LANGUAGE (WM_APP + 32)     /* apply a selection after the native combo returns */
 
-enum { PG_GENERAL, PG_CAPTURE, PG_PIN, PG_RECORD, PG_PICKER, PG_OCR, PG_HOTKEYS, PG_UPDATE, PG_ABOUT, PG_COUNT };
-static const int kTabLabels[PG_COUNT] = {S_TAB_GENERAL, S_TAB_CAPTURE, S_G_PINS_GROUP, S_P_RECORD, S_P_PICKER,
+enum { PG_GENERAL, PG_CAPTURE, PG_PIN, PG_PICKER, PG_OCR, PG_HOTKEYS, PG_UPDATE, PG_ABOUT, PG_COUNT };
+static const int kTabLabels[PG_COUNT] = {S_TAB_GENERAL, S_TAB_CAPTURE, S_G_PINS_GROUP, S_P_PICKER,
                                          S_TAB_OCR,     S_TAB_HOTKEYS, S_TAB_UPDATE,   S_TAB_ABOUT};
 static const WCHAR kViewport[] = L"sniplite.settings.viewport";
 
@@ -401,82 +401,7 @@ static void show_save_dir(void)
     if (!*S.shared_path)
         SHGetFolderPathW(NULL, CSIDL_DESKTOPDIRECTORY, NULL, 0, S.shared_path);
     SetDlgItemTextW(S.page[PG_CAPTURE], IDC_SAVE_DIR, S.shared_path);
-    SetDlgItemTextW(S.page[PG_RECORD], IDC_SAVE_LABEL, S.shared_path);
 }
-static void layout_record_page(HWND p)
-{
-    if (IsWindowVisible(p)) {
-        S.page_width[PG_RECORD] = 0;
-        layout_pages();
-        RedrawWindow(p, NULL, NULL, RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN);
-    }
-}
-
-static void show_record_quality(HWND p)
-{
-    bool video = S.cfg.rec_format != REC_FORMAT_GIF;
-    int qids[] = {PREF_QUALITY_LABEL, PREF_QUALITY};
-    for (int i = 0; i < COUNTOF(qids); i++)
-        ShowWindow(GetDlgItem(p, qids[i]), video ? SW_SHOWNA : SW_HIDE);
-    int ids[] = {PREF_RATE_LABEL, PREF_RATE, PREF_RATE_APPLY};
-    for (int i = 0; i < COUNTOF(ids); i++)
-        ShowWindow(GetDlgItem(p, ids[i]),
-                   (video && S.cfg.recording.quality == REC_QUALITY_CUSTOM) ? SW_SHOWNA : SW_HIDE);
-    layout_record_page(p);
-}
-
-static void show_record_fps(HWND p)
-{
-    SendDlgItemMessageW(p, PREF_FPS, CB_RESETCONTENT, 0, 0);
-    for (int i = 0; i < rec_fps_count(S.cfg.rec_format); i++) {
-        WCHAR rate[16];
-        wsprintfW(rate, L"%d FPS", rec_frame_rates[i]);
-        SendDlgItemMessageW(p, PREF_FPS, CB_ADDSTRING, 0, (LPARAM)rate);
-    }
-    int fps = rec_fps_for_format(S.cfg.rec_format, S.cfg.recording.fps);
-    SendDlgItemMessageW(p, PREF_FPS, CB_SETCURSEL, rec_fps_index(fps), 0);
-}
-
-static void show_record_options(HWND p)
-{
-    CheckDlgButton(p, PREF_REC_BORDER, S.cfg.rec_border ? BST_CHECKED : BST_UNCHECKED);
-    SetDlgItemInt(p, PREF_RATE, S.cfg.recording.kbps, FALSE);
-    show_record_fps(p);
-    SendDlgItemMessageW(p, PREF_QUALITY, CB_SETCURSEL, S.cfg.recording.quality, 0);
-    show_record_quality(p);
-}
-
-static void sync_record_preferences(const Config *fresh)
-{
-    bool format_changed = fresh->rec_format != S.cfg.rec_format;
-    if (!format_changed && fresh->recording.fps == S.cfg.recording.fps)
-        return;
-    S.saved.rec_format = S.cfg.rec_format = fresh->rec_format;
-    S.saved.recording.fps = S.cfg.recording.fps = fresh->recording.fps;
-    HWND p = S.page[PG_RECORD];
-    if (p) {
-        SendDlgItemMessageW(p, PREF_REC_FORMAT, CB_SETCURSEL, fresh->rec_format, 0);
-        show_record_fps(p);
-        if (format_changed)
-            show_record_quality(p);
-    }
-}
-
-static void show_rec_dir(void)
-{
-    HWND p = S.page[PG_RECORD];
-    if (!p)
-        return;
-    CheckDlgButton(p, PREF_CUSTOM, S.custom ? BST_CHECKED : BST_UNCHECKED);
-    CheckDlgButton(p, PREF_FOLLOW, S.custom ? BST_UNCHECKED : BST_CHECKED);
-    SetDlgItemTextW(p, IDC_REC_DIR, S.cfg.rec_dir[0] ? S.cfg.rec_dir : S.cfg.rec_previous);
-    int ids[] = {IDC_REC_DIR, PREF_REC_APPLY, IDC_REC_PICK};
-    for (int i = 0; i < COUNTOF(ids); i++)
-        ShowWindow(GetDlgItem(p, ids[i]), S.custom ? SW_SHOW : SW_HIDE);
-    layout_record_page(p);
-}
-/* the file names to choose from, each shown as the name it gives right now (without a program's name in front: the
- * longest would not fit the list) */
 static void show_names(void)
 {
     SYSTEMTIME now;
@@ -929,29 +854,16 @@ static void page_command(HWND page, int id, int code, HWND ctl)
                   : id == IDC_DETECT         ? &S.cfg.detect
                   : id == IDC_NAME           ? &S.cfg.name
                   : id == IDC_APP_TITLE      ? &S.cfg.app_title
-                  : id == PREF_REC_FORMAT    ? &S.cfg.rec_format
-                  : id == PREF_QUALITY       ? &S.cfg.recording.quality
-                  : id == PREF_FPS           ? &S.cfg.recording.fps
                                              : NULL;
     if (choice) { /* a list of a setting's values, in their order */
         int i = (int)SendMessageW(ctl, CB_GETCURSEL, 0, 0);
         bool committed = code == CBN_SELENDOK || (code == CBN_SELCHANGE && !SendMessageW(ctl, CB_GETDROPPEDSTATE, 0, 0));
         if (committed && i >= 0) {
-            if (id == PREF_FPS && i >= rec_fps_count(S.cfg.rec_format))
-                return;
-            int next = id == PREF_FPS ? rec_frame_rates[i] : i;
+            int next = i;
             if (*choice == next)
                 return;
-            bool was_custom = S.cfg.recording.quality == REC_QUALITY_CUSTOM;
-            bool was_gif = S.cfg.rec_format == REC_FORMAT_GIF;
             *choice = next;
-            if (id == PREF_REC_FORMAT)
-                S.cfg.recording.fps = rec_fps_for_format(next, S.cfg.recording.fps);
             apply();
-            if (id == PREF_REC_FORMAT && was_gif != (S.cfg.rec_format == REC_FORMAT_GIF))
-                show_record_options(page);
-            else if (id == PREF_QUALITY && was_custom != (S.cfg.recording.quality == REC_QUALITY_CUSTOM))
-                show_record_quality(page);
             if (id == IDC_THEME) {
                 pref_palette();
                 RedrawWindow(S.dlg, NULL, NULL, RDW_INVALIDATE | RDW_ALLCHILDREN | RDW_ERASE);
@@ -989,21 +901,9 @@ static void page_command(HWND page, int id, int code, HWND ctl)
     if (code != BN_CLICKED)
         return;
     switch (id) {
-    case PREF_REC_BORDER:
-        S.cfg.rec_border = IsDlgButtonChecked(page, id) == BST_CHECKED;
-        apply();
-        break;
-    case PREF_RATE_APPLY:
-        GetDlgItemTextW(page, PREF_RATE, path, COUNTOF(path));
-        if (!rec_parse_kbps(path, &S.cfg.recording.kbps))
-            show_tip(GetDlgItem(page, PREF_RATE), T(P_RATE_RANGE), true);
-        else if (apply())
-            show_tip(ctl, T(P_SAVED), true);
-        break;
-    case PREF_RECORD_KEYS:
     case PREF_PICK_KEYS: {
         select_page(PG_HOTKEYS);
-        HWND field = GetDlgItem(S.page[PG_HOTKEYS], IDC_HK_FIELD1 + (id == PREF_RECORD_KEYS ? HK_RECORD : HK_PICK) - 1);
+        HWND field = GetDlgItem(S.page[PG_HOTKEYS], IDC_HK_FIELD1 + HK_PICK - 1);
         SetFocus(field);
         return;
     }
@@ -1018,39 +918,16 @@ static void page_command(HWND page, int id, int code, HWND ctl)
         CheckDlgButton(page, PREF_PICK_FMT + 60, !S.cfg.color_hex);
         apply();
         break;
-    case PREF_FOLLOW:
-        if (*S.cfg.rec_dir)
-            lstrcpyW(S.cfg.rec_previous, S.cfg.rec_dir);
-        S.cfg.rec_dir[0] = 0;
-        S.custom = false;
-        apply();
-        show_rec_dir();
-        break;
-    case PREF_CUSTOM:
-        S.custom = true;
-        if (valid_dir(S.cfg.rec_previous)) {
-            lstrcpyW(S.cfg.rec_dir, S.cfg.rec_previous);
-            apply();
-        }
-        show_rec_dir();
-        SetFocus(GetDlgItem(page, IDC_REC_DIR));
-        break;
     case PREF_SCREEN_APPLY:
-    case PREF_REC_APPLY:
-        GetDlgItemTextW(page, id == PREF_REC_APPLY ? IDC_REC_DIR : IDC_SAVE_DIR, path, MAX_PATH);
+        GetDlgItemTextW(page, IDC_SAVE_DIR, path, MAX_PATH);
         if (!valid_dir(path) && !(id == PREF_SCREEN_APPLY && !*path)) {
             show_tip(ctl, T(P_PATH_INVALID), true);
             break;
         }
-        if (id == PREF_REC_APPLY) {
-            lstrcpyW(S.cfg.rec_dir, path);
-            lstrcpyW(S.cfg.rec_previous, path);
-        } else
             lstrcpyW(S.cfg.save_dir, path);
         if (apply())
             show_tip(ctl, T(P_SAVED), true);
         show_save_dir();
-        show_rec_dir();
         break;
     case PREF_APPS_APPLY:
         GetDlgItemTextW(page, PREF_APPS_EDIT, S.cfg.block_apps, COUNTOF(S.cfg.block_apps));
@@ -1107,7 +984,6 @@ static void page_command(HWND page, int id, int code, HWND ctl)
             config_path(S.ini_path, COUNTOF(S.ini_path));
             config_load(&S.cfg);
             S.saved = S.cfg;
-            S.custom = *S.cfg.rec_dir != 0;
             lang_init(NULL);
             pref_palette();
             rebuild_general();
@@ -1153,13 +1029,6 @@ static void page_command(HWND page, int id, int code, HWND ctl)
     case IDC_SAVE_PICK:
         if (pick_path(S.dlg, S.cfg.save_dir, COUNTOF(S.cfg.save_dir), false)) {
             show_save_dir();
-            apply();
-        }
-        break;
-    case IDC_REC_PICK:
-        if (pick_path(S.dlg, S.cfg.rec_dir, COUNTOF(S.cfg.rec_dir), false)) {
-            lstrcpyW(S.cfg.rec_previous, S.cfg.rec_dir);
-            show_rec_dir();
             apply();
         }
         break;
@@ -1214,15 +1083,6 @@ static void page_command(HWND page, int id, int code, HWND ctl)
             EnableWindow(GetDlgItem(page, IDC_APP_TITLE), d.app_name);
             S.cfg.also_save = d.also_save;
             CheckDlgButton(page, IDC_ALSO_SAVE, d.also_save ? BST_CHECKED : BST_UNCHECKED);
-        } else if (page == S.page[PG_RECORD]) {
-            S.cfg.rec_format = d.rec_format;
-            S.cfg.recording = d.recording;
-            S.cfg.rec_border = d.rec_border;
-            show_record_options(page);
-            SendDlgItemMessageW(page, PREF_REC_FORMAT, CB_SETCURSEL, d.rec_format, 0);
-            S.cfg.rec_dir[0] = 0;
-            S.custom = false;
-            show_rec_dir();
         } else if (page == S.page[PG_PICKER]) {
             S.cfg.picker_live = d.picker_live;
             CheckDlgButton(page, PREF_LIVE, d.picker_live);
@@ -1540,10 +1400,8 @@ static LRESULT CALLBACK scroll_control(HWND h, UINT m, WPARAM wp, LPARAM lp, UIN
         return 0;
     if ((m == WM_KEYDOWN || m == WM_GETDLGCODE) && wp == VK_RETURN) {
         int cid = GetDlgCtrlID(h);
-        int submit = cid == IDC_REC_DIR      ? PREF_REC_APPLY
-                     : cid == IDC_SAVE_DIR   ? PREF_SCREEN_APPLY
+        int submit = cid == IDC_SAVE_DIR   ? PREF_SCREEN_APPLY
                      : cid == PREF_APPS_EDIT ? PREF_APPS_APPLY
-                     : cid == PREF_RATE      ? PREF_RATE_APPLY
                                              : 0;
         if (submit) {
             if (m == WM_GETDLGCODE)
@@ -1761,19 +1619,6 @@ static void populate_page(int i)
         CheckDlgButton(p, IDC_PIN_TOP, S.cfg.pin_top);
         CheckDlgButton(p, IDC_PIN_TEXT, S.cfg.pin_text);
         break;
-    case PG_RECORD:
-        add_pref_tip(p, IDC_SAVE_LABEL, S.shared_path);
-        SendDlgItemMessageW(p, PREF_REC_FORMAT, CB_ADDSTRING, 0, (LPARAM)L"MP4 (H.264)");
-        SendDlgItemMessageW(p, PREF_REC_FORMAT, CB_ADDSTRING, 0, (LPARAM)L"WMV (WMV9)");
-        SendDlgItemMessageW(p, PREF_REC_FORMAT, CB_ADDSTRING, 0, (LPARAM)L"GIF");
-        SendDlgItemMessageW(p, PREF_REC_FORMAT, CB_SETCURSEL, S.cfg.rec_format, 0);
-        const int quality[REC_QUALITY_COUNT] = {S_P_QUALITY_AUTO, S_P_QUALITY_SMALL, S_P_QUALITY_HIGH, S_P_QUALITY_CUSTOM};
-        for (int i = 0; i < COUNTOF(quality); i++)
-            SendDlgItemMessageW(p, PREF_QUALITY, CB_ADDSTRING, 0, (LPARAM)g_tr[quality[i]]);
-        show_record_options(p);
-        show_save_dir();
-        show_rec_dir();
-        break;
     case PG_PICKER:
         CheckDlgButton(p, PREF_LIVE, S.cfg.picker_live);
         CheckDlgButton(p, PREF_PICK_FMT, S.cfg.color_hex);
@@ -1826,7 +1671,6 @@ static INT_PTR CALLBACK main_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
         SetPropW(h, SETTINGS_MARK, (HANDLE)1);
         SetWindowTextW(h, T(SETTINGS_TITLE));
         SendMessageW(h, WM_SETICON, ICON_SMALL, (LPARAM)LoadIconW(S.inst, MAKEINTRESOURCEW(IDI_APP)));
-        S.custom = *S.cfg.rec_dir != 0;
         config_path(S.ini_path, COUNTOF(S.ini_path));
         for (int i = 0; i < PG_COUNT; i++) {
             HWND b = CreateWindowW(L"Button", g_tr[kTabLabels[i]], WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW,
@@ -1980,19 +1824,12 @@ static INT_PTR CALLBACK main_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
     case WM_APP_UPD_DONE:
         upd_done((DWORD)wp);
         return TRUE;
-    case SETTINGS_WM_REC_PREFS: {
-        Config fresh;
-        if (config_load(&fresh))
-            sync_record_preferences(&fresh);
-        return TRUE;
-    }
     case WM_ACTIVATE: /* Reconcile changes made while another window had focus. */
         if (LOWORD(wp) == WA_INACTIVE)
             hide_tip();
         if (LOWORD(wp) != WA_INACTIVE) {
             Config f;
             if (config_load(&f)) {
-                sync_record_preferences(&f);
                 S.saved.pin_top = S.cfg.pin_top = f.pin_top;
                 S.saved.exit_ask = S.cfg.exit_ask = f.exit_ask;
                 S.saved.exit_ask_right = S.cfg.exit_ask_right = f.exit_ask_right;
@@ -2046,7 +1883,6 @@ static INT_PTR CALLBACK main_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
             DestroyWindow(S.page[current]);
             S.page[current] = NULL;
             S.page_width[current] = 0;
-            S.custom = *S.cfg.rec_dir != 0;
             select_page(current);
         }
         if (S.active_page >= 0)
@@ -2110,7 +1946,6 @@ int settings_main(HINSTANCE inst, const WCHAR *page)
                    : arg_eq(page, L"capture")           ? PG_CAPTURE
                    : arg_eq(page, L"hotkeys")           ? PG_HOTKEYS
                    : arg_eq(page, L"picker")            ? PG_PICKER
-                   : arg_eq(page, L"record")            ? PG_RECORD
                    : arg_eq(page, L"pin")               ? PG_PIN
                                                         : PG_GENERAL;
     HWND open = ipc_find_dialog(SETTINGS_MARK);

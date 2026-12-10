@@ -12,7 +12,7 @@ enum { ROW_TITLE, ROW_HEAD, ROW_TEXT, ROW_ACTION, ROW_CHECK, ROW_RADIO, ROW_EDIT
 _Static_assert(P_GLOBAL_LABEL + HK_COUNT < P_SAVE_LABEL, "global shortcut label IDs");
 static const int global_labels[HK_COUNT] = {
     [HK_CAPTURE] = S_H_CAPTURE, [HK_COPY] = S_H_COPY,    [HK_QUICK] = S_H_QUICK,   [HK_PIN] = S_H_PIN,
-    [HK_TOGGLE] = S_H_TOGGLE,   [HK_PICK] = S_H_PICK,    [HK_RECORD] = S_H_RECORD, [HK_OCR] = S_H_OCR,
+    [HK_TOGGLE] = S_H_TOGGLE,   [HK_PICK] = S_H_PICK,    [HK_OCR] = S_H_OCR,
     [HK_OCRCOPY] = S_H_OCRCOPY, [HK_WINDOW] = S_H_WINDOW, [HK_LONG] = S_H_LONG};
 static const int builtin_labels[] = {
 #define B(action, key, mod, vk, label) S_##label,
@@ -277,35 +277,6 @@ static int compose_page(int which, int width, bool create)
     case PG_PIN:
         full(f, IDC_PIN_TOP, ROW_CHECK, T(G_PIN_TOP), 34);
         full(f, IDC_PIN_TEXT, ROW_CHECK, T(G_PIN_TEXT), 34);
-        break;
-    case PG_RECORD:
-        head(f, T(C_REC_DIR));
-        full(f, PREF_FOLLOW, ROW_RADIO, T(P_FOLLOW), 32);
-        full(f, IDC_SAVE_LABEL, ROW_TEXT, S.shared_path, 24);
-        full(f, PREF_CUSTOM, ROW_RADIO, T(P_CUSTOM), 32);
-        int before = f->y;
-        path_row(f, 0, NULL, IDC_REC_DIR, PREF_REC_APPLY, IDC_REC_PICK);
-        if (!S.custom)
-            f->y = before;
-        pair(f, P_FORMAT_LABEL, T(P_RECORD_FORMAT), PREF_REC_FORMAT, ROW_COMBO, NULL);
-        pair(f, P_FPS_LABEL, T(P_FPS), PREF_FPS, ROW_COMBO, NULL);
-        {
-            int qy = f->y;
-            pair(f, PREF_QUALITY_LABEL, T(P_QUALITY), PREF_QUALITY, ROW_COMBO, NULL);
-            if (S.cfg.rec_format == REC_FORMAT_GIF)
-                f->y = qy;
-        }
-        {
-            int top = f->y, gap = dip(p, 7), button = action_width(f, T(P_APPLY));
-            int split = MINI(f->w * 46 / 100, dip(p, 230)), h = dip(p, 31);
-            widget(f, PREF_RATE_LABEL, ROW_TEXT, T(P_RATE), f->x, top + dip(p, 4), split - gap, h);
-            widget(f, PREF_RATE, ROW_EDIT, NULL, f->x + split, top + dip(p, 3), f->w - split - button - gap, h - dip(p, 5));
-            widget(f, PREF_RATE_APPLY, ROW_ACTION, T(P_APPLY), f->x + f->w - button, top, button, h);
-            if (S.cfg.rec_format != REC_FORMAT_GIF && S.cfg.recording.quality == REC_QUALITY_CUSTOM)
-                f->y += h + f->gap;
-        }
-        full(f, PREF_REC_BORDER, ROW_CHECK, T(P_REC_BORDER), 32);
-        full(f, PREF_RECORD_KEYS, ROW_ACTION, T(P_RECORD_KEYS), 32);
         break;
     case PG_PICKER:
         head_help(f, T(P_FORMAT), S_P_PICK_HINT);

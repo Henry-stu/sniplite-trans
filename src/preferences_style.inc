@@ -197,10 +197,6 @@ static void glyph_draw(HDC dc, int page)
                    {5, 15}, {5, 13}, {8, 10}, {8, 6}, {7, 4});
         glyph_line(dc, 12, 15, 12, 21);
         break;
-    case PG_RECORD:
-        RoundRect(dc, 25, 60, 150, 182, 30, 30);
-        GLYPH_PATH({15, 10}, {21, 7}, {21, 17}, {15, 14});
-        break;
     case PG_PICKER:
         GLYPH_PATH({4, 16}, {13, 7}, {17, 11}, {8, 20}, {3, 21}, {4, 16});
         GLYPH_PATH({12, 5}, {19, 12});

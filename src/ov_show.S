@@ -895,7 +895,7 @@ ENDF
  * composition transparent (nothing committed yet), and its appearance is what
  * makes DWM present the frame; with GDI cloaked (cloaked windows are not
  * composed). The window enumeration runs on a thread meanwhile. mode 1 is the
- * picker, which stays open without a selection. ACT_RECORD and ACT_LONG act on the picked area immediately. */
+ * picker, which stays open without a selection. ACT_LONG acts on the picked area immediately. */
 #define BG_CLOAK 56
 #define BG_SHOW 64                      /* ShotShow */
 #define BG_T0 96
@@ -1273,20 +1273,6 @@ FUNC ov_begin_pick
         jmp ov_begin_ex
 ENDF
 
-/* bool ov_begin_record(void): choose an area, then record it. */
-FUNC ov_begin_record
-        ENDPROLOG
-        mov ecx, ACT_RECORD
-        jmp ov_begin_ex
-ENDF
-
-/* bool ov_begin_gif(void): choose an area, then record it as an animated GIF. */
-FUNC ov_begin_gif
-        ENDPROLOG
-        mov ecx, ACT_GIF
-        jmp ov_begin_ex
-ENDF
-
 FUNC ov_begin_long
         ENDPROLOG
         mov ecx, ACT_LONG
@@ -1449,7 +1435,7 @@ FUNC output_image
 ENDF
 
 /* void finish(int act): ACT_COPY, ACT_SAVE or ACT_PIN the selection, ACT_OCR its text,
- * ACT_LONG a long screenshot that begins with it, ACT_RECORD a screen recording */
+ * ACT_LONG a long screenshot that begins with it */
 #define FI_OUT 48                       /* Img */
 #define FI_SESSION (FI_OUT + IMG_SIZE)
 #define FI_PATH ((FI_SESSION + 4 + 15) & ~15) /* WCHAR[MAX_PATH * 2], aligned */
@@ -1486,10 +1472,6 @@ FUNC finish
         je 5f
         cmp ebx, ACT_LONG
         je .Lfi_ret
-        cmp ebx, ACT_RECORD
-        je .Lfi_ret
-        cmp ebx, ACT_GIF
-        je .Lfi_ret
 5:
         call ocr_hide                   /* the text panel belongs to the capture window */
         cmp ebx, ACT_OCR
@@ -1506,32 +1488,6 @@ FUNC finish
         jz .Lfi_retry
         jmp .Lfi_cancel
 .Lfi_notlong:
-        cmp ebx, ACT_RECORD
-        je .Lfi_record
-        cmp ebx, ACT_GIF
-        jne .Lfi_picture
-.Lfi_record:
-        mov rcx, qword ptr OV(OV_HWND)
-        xor edx, edx
-        API ShowWindow
-        mov ecx, dword ptr OV(OV_SHOT + SHOT_VX)
-        add ecx, dword ptr OV(OV_SEL + RC_L)
-        mov edx, dword ptr OV(OV_SHOT + SHOT_VY)
-        add edx, dword ptr OV(OV_SEL + RC_T)
-        mov r8d, dword ptr OV(OV_SEL + RC_R)
-        sub r8d, dword ptr OV(OV_SEL + RC_L)
-        mov r9d, dword ptr OV(OV_SEL + RC_B)
-        sub r9d, dword ptr OV(OV_SEL + RC_T)
-        cmp ebx, ACT_GIF
-        je .Lfi_rec_gif
-        call record_begin               /* starts the recording helper (main.c) */
-        jmp .Lfi_rec_chk
-.Lfi_rec_gif:
-        call record_begin_gif           /* starts the GIF recording helper (main.c) */
-.Lfi_rec_chk:
-        test al, al
-        jz .Lfi_restore
-        jmp .Lfi_cancel
 .Lfi_picture:
         cmp byte ptr [rip + image_edit_live], 0
         jne 6f
@@ -3164,12 +3120,6 @@ FUNC on_button
 8:
         mov ecx, ACT_OCR
         cmp ebx, B_OCRCOPY
-        je .Lob_finish
-        mov ecx, ACT_GIF
-        cmp ebx, B_GIF
-        je .Lob_finish
-        mov ecx, ACT_RECORD
-        cmp ebx, B_REC
         je .Lob_finish
         mov ecx, ACT_LONG
         cmp ebx, B_LONG
