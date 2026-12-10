@@ -1,10 +1,10 @@
 /* Translation by an OpenAI-compatible chat service.
  *
- * This is the only part of sniplite that sends anything off the computer, and it does
+ * This is the only part of sniplite-trans that sends anything off the computer, and it does
  * nothing at all until an address, a model and a key are given in the preferences. What
  * leaves is the text that was read from the picture, never the picture itself.
  *
- * The key is kept in sniplite.ini as it came out of DPAPI, so it can only be read back by
+ * The key is kept in sniplite-trans.ini as it came out of DPAPI, so it can only be read back by
  * the same Windows user on the same computer. */
 #pragma once
 #include "common.h"
@@ -19,7 +19,7 @@ enum {
     AI_REPLY, /* answered, but with no text in it */
 };
 
-/* A key as sniplite.ini holds it: hex of the encrypted blob. "" forgets the key. False
+/* A key as sniplite-trans.ini holds it: hex of the encrypted blob. "" forgets the key. False
  * when the system will not encrypt it, or the buffer is too small. */
 bool ai_configured(void); /* address, model and key are all set */
 bool ai_key_seal(const WCHAR *plain, WCHAR *hex, int cap);

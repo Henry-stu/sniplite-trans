@@ -1,4 +1,4 @@
-/* Read and update sniplite.ini without rewriting unrelated lines. */
+/* Read and update sniplite-trans.ini without rewriting unrelated lines. */
 #include "ini.h"
 
 enum { INI_MAX_BYTES = 1 << 20, LOCK_TIMEOUT_MS = 2500 };
@@ -8,8 +8,8 @@ static void default_path(WCHAR *out, int cap)
 {
     DWORD n = GetModuleFileNameW(NULL, out, (DWORD)cap);
     WCHAR *slash = n && n < (DWORD)cap ? wcsrchr(out, L'\\') : NULL;
-    if (slash && (slash - out) + COUNTOF(L"\\sniplite.ini") <= cap)
-        lstrcpyW(slash + 1, L"sniplite.ini");
+    if (slash && (slash - out) + COUNTOF(L"\\sniplite-trans.ini") <= cap)
+        lstrcpyW(slash + 1, L"sniplite-trans.ini");
     else
         out[0] = 0;
 }
@@ -24,9 +24,9 @@ static bool absolute_dir(const WCHAR *p)
 static bool location_file(const WCHAR *base, WCHAR *out, bool create)
 {
     DWORD n = GetEnvironmentVariableW(L"LOCALAPPDATA", out, MAX_PATH);
-    if (!n || n + COUNTOF(L"\\sniplite\\locations\\0000000000000000.path") > MAX_PATH)
+    if (!n || n + COUNTOF(L"\\sniplite-trans\\locations\\0000000000000000.path") > MAX_PATH)
         return false;
-    const WCHAR *parts[] = {L"\\sniplite", L"\\locations"};
+    const WCHAR *parts[] = {L"\\sniplite-trans", L"\\locations"};
     for (int i = 0; i < COUNTOF(parts); ++i) {
         lstrcatW(out, parts[i]);
         if (create && !CreateDirectoryW(out, NULL) && GetLastError() != ERROR_ALREADY_EXISTS)
@@ -57,9 +57,9 @@ void ini_resolve(WCHAR *path, int cap)
     if (ok && absolute_dir(dir) && lstrlenW(dir) == (int)(bytes / 2)) {
         int n = lstrlenW(dir);
         bool slash = dir[n - 1] != L'\\';
-        if (n + (int)slash + COUNTOF(L"sniplite.ini") <= cap) {
+        if (n + (int)slash + COUNTOF(L"sniplite-trans.ini") <= cap) {
             lstrcpyW(path, dir);
-            lstrcpyW(path + n, slash ? L"\\sniplite.ini" : L"sniplite.ini");
+            lstrcpyW(path + n, slash ? L"\\sniplite-trans.ini" : L"sniplite-trans.ini");
         }
     }
 }
@@ -225,7 +225,7 @@ IniCursor ini_section(const Ini *ini)
         p = next_line(line, end);
         if (close) {
             start = trim_left(start + 1, close);
-            if (equal(start, (int)(trim_right(start, close) - start), L"sniplite"))
+            if (equal(start, (int)(trim_right(start, close) - start), L"sniplite-trans"))
                 return (IniCursor){p, end}; /* the first section with that name, as in the Windows profile API */
         }
     }
@@ -380,7 +380,7 @@ static bool merge(const Ini *ini, const WCHAR *header, const IniEdit *edits, int
         return false;
     bool need_eol = out->n && out->p[out->n - 1] != L'\n' && out->p[out->n - 1] != L'\r';
     if (!cursor.next) {
-        if ((need_eol && !add(out, eol)) || !add(out, L"[sniplite]") || !add(out, eol))
+        if ((need_eol && !add(out, eol)) || !add(out, L"[sniplite-trans]") || !add(out, eol))
             return false;
         need_eol = false;
     }
@@ -456,7 +456,7 @@ static bool still_current(const WCHAR *path, HANDLE snapshot)
 static bool publish(const WCHAR *path, HANDLE *snapshot, const BYTE *bytes, DWORD size, bool *busy)
 {
     /* CREATE_NEW avoids touching a file left by another writer. Renaming beside the original
-     * keeps the commit on the same filesystem. Keep the name no longer than sniplite.ini. */
+     * keeps the commit on the same filesystem. Keep the name no longer than sniplite-trans.ini. */
     WCHAR temp[MAX_PATH];
     int dir = (int)(wcsrchr(path, L'\\') - path) + 1;
     if (dir > COUNTOF(temp) - COUNTOF(L"S0000000.tmp"))
@@ -591,7 +591,7 @@ static bool prepare_location(const WCHAR *source, const WCHAR *dest)
     HANDLE snapshot = INVALID_HANDLE_VALUE, absent = INVALID_HANDLE_VALUE;
     status = read_document(source, &ini, &snapshot);
     if (status == ERROR_FILE_NOT_FOUND) {
-        static const BYTE empty[] = "[sniplite]\r\n";
+        static const BYTE empty[] = "[sniplite-trans]\r\n";
         return publish(dest, &absent, empty, sizeof empty - 1, NULL);
     }
     if (status != ERROR_SUCCESS)
@@ -612,10 +612,10 @@ bool ini_use_dir(const WCHAR *dir)
 {
     WCHAR base[MAX_PATH], current[MAX_PATH], dest[MAX_PATH];
     int n = lstrlenW(dir);
-    if (!absolute_dir(dir) || n + COUNTOF(L"\\sniplite.ini") - (dir[n - 1] == L'\\') > COUNTOF(dest))
+    if (!absolute_dir(dir) || n + COUNTOF(L"\\sniplite-trans.ini") - (dir[n - 1] == L'\\') > COUNTOF(dest))
         return false;
     lstrcpyW(dest, dir);
-    lstrcatW(dest, dir[n - 1] == L'\\' ? L"sniplite.ini" : L"\\sniplite.ini");
+    lstrcatW(dest, dir[n - 1] == L'\\' ? L"sniplite-trans.ini" : L"\\sniplite-trans.ini");
     default_path(base, COUNTOF(base));
     HANDLE lock = lock_file(base);
     if (!lock)

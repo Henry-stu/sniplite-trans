@@ -1,4 +1,4 @@
-/* Settings from the active sniplite.ini and hotkey text <-> key codes. */
+/* Settings from the active sniplite-trans.ini and hotkey text <-> key codes. */
 #pragma once
 #include "common.h"
 
@@ -51,7 +51,7 @@ typedef struct {
     int name;                         /* which of the NAME_COUNT file names (name_format) */
     bool app_name;                    /* the program whose window was captured goes in front of the file's name */
     int app_title;                    /* and by what: 0 the program's name, 1 the window's title */
-    bool open_capture;                /* sniplite opened by hand starts a capture, and quits when it is done */
+    bool open_capture;                /* sniplite-trans opened by hand starts a capture, and quits when it is done */
     WCHAR save_dir[MAX_PATH];         /* default save location; empty: the desktop */
     WCHAR last_dir[MAX_PATH];         /* the folder of the file last saved through the save dialog */
     WCHAR block_apps[256];            /* no hotkeys while a program of these is in front: file names, | between them */
@@ -62,7 +62,7 @@ typedef struct {
 } Config;
 
 void config_defaults(Config *c);             /* Snipaste-compatible: F1 / F3 / Shift+F3; Shift+F1 quick; for text F4 / Shift+F4 */
-bool config_load(Config *c);                 /* defaults + sniplite.ini if present */
+bool config_load(Config *c);                 /* defaults + sniplite-trans.ini if present */
 enum { CONFIG_KEEP_LANGUAGE = -2 };
 /* Merge the fields edited in Preferences. Pass an LG_* value only for a language change. */
 bool config_save_changes(const Config *before, const Config *after, int language);

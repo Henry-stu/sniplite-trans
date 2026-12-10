@@ -594,7 +594,7 @@ bool pin_init(HINSTANCE inst, HWND daemon)
     wc.lpfnWndProc = pin_proc;
     wc.hInstance = inst;
     wc.hCursor = LoadCursorW(NULL, IDC_SIZEALL);
-    wc.lpszClassName = L"sniplite.pin";
+    wc.lpszClassName = L"sniplite-trans.pin";
     return RegisterClassW(&wc) != 0;
 }
 
@@ -624,7 +624,7 @@ bool pin_try_add(Img *img, int x, int y, bool at_cursor)
         y = CLAMPI((int)c.y - h / 2, (int)wa.top, (int)wa.bottom - h);
     }
     HWND hw = CreateWindowExW((p->top ? WS_EX_TOPMOST : 0) | WS_EX_TOOLWINDOW | WS_EX_LAYERED,
-                              L"sniplite.pin", L"sniplite", WS_POPUP, x, y, 1, 1, NULL, NULL, P.inst, p);
+                              L"sniplite-trans.pin", L"sniplite-trans", WS_POPUP, x, y, 1, 1, NULL, NULL, P.inst, p);
     if (!hw || !present(p, (RECT){x, y, x + w, y + h}, false, 100, L"")) {
         if (hw)
             DestroyWindow(hw);

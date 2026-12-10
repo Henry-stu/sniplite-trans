@@ -77,7 +77,7 @@ static bool crypt_load(void)
 }
 
 /* Opened only by the same Windows user on the same computer. */
-static const char kEntropy[] = "sniplite.translate";
+static const char kEntropy[] = "sniplite-trans.translate";
 
 static void to_hex(WCHAR *out, const BYTE *b, int n)
 {
@@ -131,7 +131,7 @@ bool ai_key_seal(const WCHAR *plain, WCHAR *hex, int cap)
         return false;
     DATA_BLOB in = {(DWORD)(wcslen(plain) * sizeof(WCHAR)), (BYTE *)(void *)plain}, out = {0};
     DATA_BLOB ent = {sizeof kEntropy - 1, (BYTE *)(void *)kEntropy};
-    if (!CR.protect(&in, L"sniplite", &ent, NULL, NULL, CRYPTPROTECT_UI_FORBIDDEN, &out))
+    if (!CR.protect(&in, L"sniplite-trans", &ent, NULL, NULL, CRYPTPROTECT_UI_FORBIDDEN, &out))
         return false;
     bool ok = (int)out.cbData * 2 + 1 <= cap;
     if (ok)

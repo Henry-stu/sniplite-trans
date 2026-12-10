@@ -1,7 +1,7 @@
 /* Update check: GitHub answers /releases/latest with a redirect to
  * /releases/tag/<newest tag>, so one request without following redirects gives
  * the newest version: no API, no JSON, no rate limit worries. The installer is
- * then at /releases/download/<tag>/sniplite_win_setup_amd64.exe.
+ * then at /releases/download/<tag>/sniplite-trans_win_setup_amd64.exe.
  * WinHTTP uses the system proxy settings. */
 #include "update.h"
 #include <winhttp.h>
@@ -27,7 +27,7 @@ static bool http_get(Http *h, const WCHAR *host, const WCHAR *path, const WCHAR 
 {
     memset(h, 0, sizeof *h);
     *status = 0;
-    const WCHAR *ua = L"sniplite/" SNIPLITE_VERSION;
+    const WCHAR *ua = L"sniplite-trans/" SNIPLITE_VERSION;
     h->s = WinHttpOpen(ua, WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (!h->s) /* before Windows 8.1 */
         h->s = WinHttpOpen(ua, WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
@@ -242,7 +242,7 @@ bool http_fetch(const WCHAR *host, const WCHAR *path, const WCHAR *headers, DWOR
 
 /* ---- POST, for the translation service (ai.c) --------------------------------------- */
 
-#ifndef CONSOLE /* sniplite.com carries no translation service: nothing of this goes into it */
+#ifndef CONSOLE /* sniplite-trans.com carries no translation service: nothing of this goes into it */
 
 /* scheme://host[:port][/path] -> secure, host, port, path. A host without a path asks for
  * the one endpoint every OpenAI-compatible service answers on, so that the address can be
@@ -315,7 +315,7 @@ bool http_post(const WCHAR *url, const WCHAR *headers, const void *body, DWORD l
         return false;
     Http h;
     memset(&h, 0, sizeof h);
-    const WCHAR *ua = L"sniplite/" SNIPLITE_VERSION;
+    const WCHAR *ua = L"sniplite-trans/" SNIPLITE_VERSION;
     h.s = WinHttpOpen(ua, WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (!h.s) /* before Windows 8.1 */
         h.s = WinHttpOpen(ua, WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);

@@ -37,7 +37,7 @@ Snipaste 用起来很顺手，但它是闭源付费的，而且同样没有"识�
 - 工具栏上一个 `Ⓐ` 按钮，右键菜单里也有「翻译图中的文字」
 - 只在选区范围内动作：识别文字 → 调接口 → **把译文写回原来的位置**，用背景色盖住原文
 - 只在按下翻译时发送**识别出的文字**，截图本身不出本机
-- API Key 用 Windows DPAPI 加密后存进 `sniplite.ini`
+- API Key 用 Windows DPAPI 加密后存进 `sniplite-trans.ini`
 
 上游 1.7.5 已经把 WinHTTP 静态链接进来，所以移植的主要工作是改掉 PR 里那套动态加载
 `winhttp.dll` 的旧写法，以及适配新的配置结构。
@@ -62,7 +62,7 @@ Snipaste 用起来很顺手，但它是闭源付费的，而且同样没有"识�
 src/rec.c      1467 行  → 删除
 src/rec_av.c   2005 行  → 删除
 src/rec.h        54 行  → 删除
-sniplite.exe   517,120 → 约 465 KB（−52 KB，−10%）
+sniplite-trans.exe   517,120 → 约 465 KB（−52 KB，−10%）
 ```
 
 `wgc.c` / `hdr.c` 保留——截图本身要用它们做 HDR 和 Windows Graphics Capture。
@@ -104,7 +104,7 @@ sniplite.exe   517,120 → 约 465 KB（−52 KB，−10%）
 
 **痛点**：上游的翻译配置只在 ini 里，要配 key 得：
 
-1. 找到 `sniplite.ini`
+1. 找到 `sniplite-trans.ini`
 2. 自己算出 Windows DPAPI 加密后的十六进制串
 3. 手写进去
 
@@ -133,7 +133,7 @@ sniplite.exe   517,120 → 约 465 KB（−52 KB，−10%）
 **痛点**：截图工具必须随手可用，需要它一直在。但新下载的副本默认不随系统启动，
 得自己去首选项里勾。
 
-**改动**：首次运行（此时还没有 `sniplite.ini`）自动把快捷方式放进启动文件夹。
+**改动**：首次运行（此时还没有 `sniplite-trans.ini`）自动把快捷方式放进启动文件夹。
 已经存在 ini 的副本不动——用户自己关掉的不会被偷偷打开。
 
 ### 8. 输入框的文字贴着左上角
@@ -163,7 +163,7 @@ sniplite.exe   517,120 → 约 465 KB（−52 KB，−10%）
 **版本**：本修改版自己编 **1.7.6**（上游基线是 1.7.5），免得发布包和官方同名同版本。
 程序内的版本号、「关于」页、`--version` 都来自同一个常量。
 
-**体积**：`sniplite.exe` 从 517,120 字节降到**约 465 KB**（−10%）
+**体积**：`sniplite-trans.exe` 从 517,120 字节降到**约 465 KB**（−10%）
 
 **翻译链路**：
 
@@ -192,8 +192,8 @@ sniplite.exe   517,120 → 约 465 KB（−52 KB，−10%）
 
 ```
 sniplite-trans\
-├─ sniplite.exe     主程序（单文件，不依赖运行库）
-├─ sniplite.ini     首次运行时生成：配置 + 加密后的 API Key
+├─ sniplite-trans.exe   主程序（单文件，不依赖运行库）
+├─ sniplite-trans.ini   首次运行时生成：配置 + 加密后的 API Key
 ├─ ocr\             OCR 模块（约 23 MB，第一次用识别/翻译时按需下载）
 ├─ LICENSE          MIT 许可（分发时必须随附）
 └─ FORK.md          这份说明
@@ -204,15 +204,15 @@ sniplite-trans\
 - **文件夹名就是软件名。** 发布包（`pack-release.ps1` 打的 zip）自带这一层，
   解压到桌面、`D:\Tools` 或任何地方，都只会多出一个 `sniplite-trans` 文件夹，
   不会把文件散落一地，也不会覆盖同目录下已有的东西。
-- **不要把 exe 单独拷走。** 程序用**自己所在的目录**找 `sniplite.ini` 和 `ocr\`，
+- **不要把 exe 单独拷走。** 程序用**自己所在的目录**找 `sniplite-trans.ini` 和 `ocr\`，
   单独挪走会变成一份没有配置的新副本。
-- **升级不丢配置。** 包里不放 `sniplite.ini`，把新包的文件覆盖进旧文件夹即可，
+- **升级不丢配置。** 包里不放 `sniplite-trans.ini`，把新包的文件覆盖进旧文件夹即可，
   配置和 API Key 都不受影响。
 - **移动整个文件夹是安全的。** 启动时如果发现启动文件夹里的快捷方式还指着旧路径，
   会自动改指到当前位置。
 - **同一时间只跑一份。** 多个副本会争同一个 IPC 通道。
 - **卸载**：删掉整个文件夹，再删掉
-  `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\sniplite.lnk`。
+  `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\sniplite-trans.lnk`。
 
 ## 编译
 
@@ -223,7 +223,7 @@ sniplite-trans\
 build.bat
 ```
 
-产出 `build\sniplite.exe`。本分支只构建主程序目标，`portable` 和 `installer`
+产出 `build\sniplite-trans.exe`。本分支只构建主程序目标，`portable` 和 `installer`
 两个打包目标已关闭（`portable` 缺 `update.c` 提供的 `http_post`）。
 
 ## 致谢

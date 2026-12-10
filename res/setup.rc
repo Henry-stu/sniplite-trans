@@ -2,11 +2,11 @@
 #include <windows.h>
 #include "resource.h"
 
-1 RT_MANIFEST "sniplite.manifest"
-IDI_APP ICON "sniplite.ico"
+1 RT_MANIFEST "sniplite-trans.manifest"
+IDI_APP ICON "sniplite-trans.ico"
 
-IDR_APP_EXE RCDATA "sniplite.exe"
-IDR_APP_COM RCDATA "sniplite.com"
+IDR_APP_EXE RCDATA "sniplite-trans.exe"
+IDR_APP_COM RCDATA "sniplite-trans.com"
 IDR_UNINSTALL_EXE RCDATA "uninstall.exe"
 
 /* Places and sizes only: the texts come from src/lang_text.h and the font is replaced
@@ -14,11 +14,11 @@ IDR_UNINSTALL_EXE RCDATA "uninstall.exe"
 IDD_SETUP DIALOGEX 0, 0, 236, 127
 STYLE DS_SHELLFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_APPWINDOW
-CAPTION "sniplite"
+CAPTION "sniplite-trans"
 FONT 9, "Microsoft YaHei UI", 400, 0, 0x86
 BEGIN
     ICON            IDI_APP, -1, 12, 12, 20, 20
-    LTEXT           "sniplite", IDC_S_TITLE, 42, 11, 180, 14
+    LTEXT           "sniplite-trans", IDC_S_TITLE, 42, 11, 180, 14
     LTEXT           "", IDC_S_SUB, 42, 27, 186, 10
     LTEXT           "", IDC_S_PATH, 12, 46, 214, 27, SS_EDITCONTROL /* three lines: a long path goes on at the next one */
     AUTOCHECKBOX    "", IDC_S_AUTOSTART, 12, 74, 214, 12, WS_TABSTOP
@@ -38,11 +38,11 @@ BEGIN
   BEGIN
     BLOCK "040904B0"
     BEGIN
-      VALUE "FileDescription", "sniplite setup"
+      VALUE "FileDescription", "sniplite-trans setup"
       VALUE "FileVersion", "1.7.5"
-      VALUE "ProductName", "sniplite"
+      VALUE "ProductName", "sniplite-trans"
       VALUE "ProductVersion", "1.7.5"
-      VALUE "OriginalFilename", "sniplite_win_setup_amd64.exe"
+      VALUE "OriginalFilename", "sniplite-trans_win_setup_amd64.exe"
       VALUE "LegalCopyright", "MIT License"
     END
   END

@@ -46,7 +46,7 @@
 
 Get the latest installer from [Releases](https://github.com/MrTangLuyao/sniplite/releases/latest).
 
-The standard portable is `sniplite_<version>_portable_x64.exe`. For offline text recognition, run `sniplite_<version>_portable_with_OCR_x64.exe` from a writable folder. It creates the `ocr/` folder on first use. You can also extract the EXE with 7-Zip and run the `sniplite.exe` inside.
+The standard portable is `sniplite_<version>_portable_x64.exe`. For offline text recognition, run `sniplite_<version>_portable_with_OCR_x64.exe` from a writable folder. It creates the `ocr/` folder on first use. You can also extract the EXE with 7-Zip and run the `sniplite-trans.exe` inside.
 
 > [!TIP]
 > The icon is at the right end of the taskbar; click the small arrow there if you do not see it. To keep it in view, search Windows Settings for "Other system tray icons" and turn sniplite on.
@@ -159,7 +159,7 @@ Tick "Capture on opening, quit when done" on the General page of Settings. Then 
 
 **What does it leave on my computer?**
 
-sniplite installs for the current user. The installed edition appears in the Windows Settings app list. Preferences are stored in `sniplite.ini`. Delete this file to restore the defaults.
+sniplite installs for the current user. The installed edition appears in the Windows Settings app list. Preferences are stored in `sniplite-trans.ini`. Delete this file to restore the defaults.
 
 **How do I change the language?**
 
@@ -175,7 +175,7 @@ Choose Uninstall sniplite from the Start menu, or uninstall sniplite from Window
 
 **Is there a command line?**
 
-Run `sniplite.exe help` to see the commands. The portable EXE supports them on its own. Installed copies also include `sniplite.com` for interactive terminals.
+Run `sniplite-trans.exe help` to see the commands. The portable EXE supports them on its own. Installed copies also include `sniplite.com` for interactive terminals.
 
 ## Settings
 

@@ -1,6 +1,6 @@
 /* Text recognition as the user meets it.
  *
- * Everything the user sees of it lives in a helper process (sniplite.exe --ocr): the
+ * Everything the user sees of it lives in a helper process (sniplite-trans.exe --ocr): the
  * module's 20 MB, the text panel with its edit control, the notice. The background
  * program only hands over pictures, so nothing of this is ever loaded into it, and
  * all of it is gone when the helper leaves.
@@ -21,7 +21,7 @@
  * capture's own keys keep working. A helper with nothing on the screen and nothing
  * to do leaves after a while.
  *
- * sniplite.exe --ocr-file <picture> [--tab] prints a picture's text instead (UTF-8,
+ * sniplite-trans.exe --ocr-file <picture> [--tab] prints a picture's text instead (UTF-8,
  * on standard output): for scripts. */
 #include "ocr.h"
 #include "ai.h"
@@ -38,9 +38,9 @@
 #include <limits.h>
 #include <math.h>
 
-#define PANEL_CLASS L"sniplite.text"
-#define NOTICE_CLASS L"sniplite.notice"
-#define HUB_CLASS L"sniplite.ocr"
+#define PANEL_CLASS L"sniplite-trans.text"
+#define NOTICE_CLASS L"sniplite-trans.notice"
+#define HUB_CLASS L"sniplite-trans.ocr"
 #define HELPER_IDLE_MS 30000 /* how long a helper with nothing to do stays */
 #define HELPER_RETIRED LONG_MIN /* high bit, preserving any already-reserved work on pipe EOF */
 
@@ -371,7 +371,7 @@ void ocr_translate(void)
     if (!module_there())
         return;
     if (!ai_configured()) {  /* nothing to send to: offer the Preferences page */
-        if (MessageBoxW(*(HWND *)(O + OV_HWND), T(AI_SETUP_ASK), L"sniplite",
+        if (MessageBoxW(*(HWND *)(O + OV_HWND), T(AI_SETUP_ASK), L"sniplite-trans",
                         MB_YESNO | MB_ICONINFORMATION) == IDYES)
             settings_open(L"ai");
         return;
@@ -406,7 +406,7 @@ void ocr_then(int mode)
     }
 }
 
-/* The text hotkeys and `sniplite ocr`. While capturing they act on the selection
+/* The text hotkeys and `sniplite-trans ocr`. While capturing they act on the selection
  * there is; otherwise a capture begins that reads its selection as soon as it is made. */
 void ocr_capture(bool copy)
 {
@@ -610,7 +610,7 @@ static void notice_show(const WCHAR *line, const WCHAR *more, int stay_ms)
         wc.lpszClassName = NOTICE_CLASS;
         RegisterClassW(&wc);
         N.hwnd = CreateWindowExW(WS_EX_LAYERED | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TRANSPARENT,
-                                 NOTICE_CLASS, L"sniplite", WS_POPUP, 0, 0, 0, 0, NULL, NULL, wc.hInstance, NULL);
+                                 NOTICE_CLASS, L"sniplite-trans", WS_POPUP, 0, 0, 0, 0, NULL, NULL, wc.hInstance, NULL);
         if (!N.hwnd)
             return;
         int round = 2; /* DWMWCP_ROUND, Windows 11; ignored before */
@@ -1261,7 +1261,7 @@ static void panel_place(const Wire *w)
         U.font = ui_font(s, 14.f);
         if (!U.white)
             U.white = CreateSolidBrush(RGB(255, 255, 255));
-        U.panel = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_CONTROLPARENT, PANEL_CLASS, L"sniplite",
+        U.panel = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_CONTROLPARENT, PANEL_CLASS, L"sniplite-trans",
                                   WS_POPUP | WS_CLIPCHILDREN, 0, 0, 0, 0, owner, NULL, wc.hInstance, NULL);
         if (!U.panel)
             return;
@@ -1547,7 +1547,7 @@ static DWORD WINAPI pipe_thread(void *arg)
     return 0;
 }
 
-/* sniplite.exe --ocr-file <picture> [--tab]: the text on standard output */
+/* sniplite-trans.exe --ocr-file <picture> [--tab]: the text on standard output */
 static int ocr_file(int argc, WCHAR **argv)
 {
     cli_attach_console();
@@ -1586,7 +1586,7 @@ static HANDLE lifetime_handle(const WCHAR *arg)
     return (HANDLE)(UINT_PTR)value;
 }
 
-/* sniplite.exe --ocr: load the module, then do what comes down the pipe */
+/* sniplite-trans.exe --ocr: load the module, then do what comes down the pipe */
 int ocr_helper(int argc, WCHAR **argv)
 {
     if (argc > 1 && arg_eq(argv[1], L"--ocr-file"))

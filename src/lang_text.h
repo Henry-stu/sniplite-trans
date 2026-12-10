@@ -10,19 +10,19 @@
 X(HELP,
   "：又快又轻的截图工具\n"
   "\n"
-  "  sniplite                     启动（已启动就看状态）\n"
-  "  sniplite capture             开始截图，和按 F1 一样\n"
-  "  sniplite capture --full --out a.png        整个屏幕存成文件\n"
-  "  sniplite capture --rect 0,0,800,600        截这块区域到剪贴板\n"
-  "  sniplite capture --wait --out 文件夹\\      选一块区域存进文件夹，选完才返回\n"
-  "  sniplite capture --wait --once             未在运行时：截完图就退出\n"
-  "  sniplite pin [图片]          贴到屏幕，不给图片就贴剪贴板\n"
-  "  sniplite pick                打开取色器，单击复制颜色（可连续取色）\n"
-  "  sniplite ocr                 框选一块区域识别文字，加 --copy 直接复制\n"
-  "  sniplite settings            打开首选项\n"
-  "  sniplite update              检查更新，加 --install 直接装上新版本\n"
-  "  sniplite status              看状态\n"
-  "  sniplite quit                退出\n"
+  "  sniplite-trans                     启动（已启动就看状态）\n"
+  "  sniplite-trans capture             开始截图，和按 F1 一样\n"
+  "  sniplite-trans capture --full --out a.png        整个屏幕存成文件\n"
+  "  sniplite-trans capture --rect 0,0,800,600        截这块区域到剪贴板\n"
+  "  sniplite-trans capture --wait --out 文件夹\\      选一块区域存进文件夹，选完才返回\n"
+  "  sniplite-trans capture --wait --once             未在运行时：截完图就退出\n"
+  "  sniplite-trans pin [图片]          贴到屏幕，不给图片就贴剪贴板\n"
+  "  sniplite-trans pick                打开取色器，单击复制颜色（可连续取色）\n"
+  "  sniplite-trans ocr                 框选一块区域识别文字，加 --copy 直接复制\n"
+  "  sniplite-trans settings            打开首选项\n"
+  "  sniplite-trans update              检查更新，加 --install 直接装上新版本\n"
+  "  sniplite-trans status              看状态\n"
+  "  sniplite-trans quit                退出\n"
   "\n"
   "小提示：\n"
   "  capture 还能加 --clip（复制）、--pin（贴图），可以一起用；--out 也可以给文件夹\n"
@@ -34,19 +34,19 @@ X(HELP,
 
   "：又快又輕的截圖工具\n"
   "\n"
-  "  sniplite                     啟動（已啟動就看狀態）\n"
-  "  sniplite capture             開始截圖，和按 F1 一樣\n"
-  "  sniplite capture --full --out a.png        整個螢幕存成檔案\n"
-  "  sniplite capture --rect 0,0,800,600        截這塊區域到剪貼簿\n"
-  "  sniplite capture --wait --out 資料夾\\      選一塊區域存進資料夾，選完才返回\n"
-  "  sniplite capture --wait --once             未在執行時：截完圖就結束\n"
-  "  sniplite pin [圖片]          貼到螢幕，不給圖片就貼剪貼簿\n"
-  "  sniplite pick                開啟取色器，按一下複製顏色（可連續取色）\n"
-  "  sniplite ocr                 框選一塊區域辨識文字，加 --copy 直接複製\n"
-  "  sniplite settings            開啟偏好設定\n"
-  "  sniplite update              檢查更新，加 --install 直接裝上新版本\n"
-  "  sniplite status              看狀態\n"
-  "  sniplite quit                結束\n"
+  "  sniplite-trans                     啟動（已啟動就看狀態）\n"
+  "  sniplite-trans capture             開始截圖，和按 F1 一樣\n"
+  "  sniplite-trans capture --full --out a.png        整個螢幕存成檔案\n"
+  "  sniplite-trans capture --rect 0,0,800,600        截這塊區域到剪貼簿\n"
+  "  sniplite-trans capture --wait --out 資料夾\\      選一塊區域存進資料夾，選完才返回\n"
+  "  sniplite-trans capture --wait --once             未在執行時：截完圖就結束\n"
+  "  sniplite-trans pin [圖片]          貼到螢幕，不給圖片就貼剪貼簿\n"
+  "  sniplite-trans pick                開啟取色器，按一下複製顏色（可連續取色）\n"
+  "  sniplite-trans ocr                 框選一塊區域辨識文字，加 --copy 直接複製\n"
+  "  sniplite-trans settings            開啟偏好設定\n"
+  "  sniplite-trans update              檢查更新，加 --install 直接裝上新版本\n"
+  "  sniplite-trans status              看狀態\n"
+  "  sniplite-trans quit                結束\n"
   "\n"
   "小提示：\n"
   "  capture 還能加 --clip（複製）、--pin（貼圖），可以一起用；--out 也可以給資料夾\n"
@@ -58,19 +58,19 @@ X(HELP,
 
   ": fast, light screenshots\n"
   "\n"
-  "  sniplite                     start (shows the status if already running)\n"
-  "  sniplite capture             start a capture, like pressing F1\n"
-  "  sniplite capture --full --out a.png        save the whole screen to a file\n"
-  "  sniplite capture --rect 0,0,800,600        copy that area to the clipboard\n"
-  "  sniplite capture --wait --out folder\\      select an area into that folder; returns when done\n"
-  "  sniplite capture --wait --once             if not running yet: quits when it is done\n"
-  "  sniplite pin [image]         pin an image, or the clipboard without one\n"
-  "  sniplite pick                open the color picker; click to copy (stays open)\n"
-  "  sniplite ocr                 select an area and read its text; --copy copies it at once\n"
-  "  sniplite settings            open Settings\n"
-  "  sniplite update              check for updates; --install installs the new version\n"
-  "  sniplite status              show the status\n"
-  "  sniplite quit                quit\n"
+  "  sniplite-trans                     start (shows the status if already running)\n"
+  "  sniplite-trans capture             start a capture, like pressing F1\n"
+  "  sniplite-trans capture --full --out a.png        save the whole screen to a file\n"
+  "  sniplite-trans capture --rect 0,0,800,600        copy that area to the clipboard\n"
+  "  sniplite-trans capture --wait --out folder\\      select an area into that folder; returns when done\n"
+  "  sniplite-trans capture --wait --once             if not running yet: quits when it is done\n"
+  "  sniplite-trans pin [image]         pin an image, or the clipboard without one\n"
+  "  sniplite-trans pick                open the color picker; click to copy (stays open)\n"
+  "  sniplite-trans ocr                 select an area and read its text; --copy copies it at once\n"
+  "  sniplite-trans settings            open Settings\n"
+  "  sniplite-trans update              check for updates; --install installs the new version\n"
+  "  sniplite-trans status              show the status\n"
+  "  sniplite-trans quit                quit\n"
   "\n"
   "Tips:\n"
   "  capture also takes --clip (copy) and --pin (pin), together if you like; --out also takes a folder\n"
@@ -82,19 +82,19 @@ X(HELP,
 
   "：軽くて速いスクリーンショットツール\n"
   "\n"
-  "  sniplite                     起動（起動済みなら状態を表示）\n"
-  "  sniplite capture             キャプチャ開始（F1 と同じ）\n"
-  "  sniplite capture --full --out a.png        画面全体をファイルに保存\n"
-  "  sniplite capture --rect 0,0,800,600        この範囲をクリップボードにコピー\n"
-  "  sniplite capture --wait --out フォルダー\\  範囲を選んでフォルダーに保存、終わってから戻る\n"
-  "  sniplite capture --wait --once             起動していなければ、終わったら終了\n"
-  "  sniplite pin [画像]          画像をピン留め（省略時はクリップボード）\n"
-  "  sniplite pick                カラーピッカーを開き、クリックで色をコピー（連続可）\n"
-  "  sniplite ocr                 範囲を選んで文字を読み取る。--copy でそのままコピー\n"
-  "  sniplite settings            設定を開く\n"
-  "  sniplite update              更新を確認（--install で新バージョンをインストール）\n"
-  "  sniplite status              状態を表示\n"
-  "  sniplite quit                終了\n"
+  "  sniplite-trans                     起動（起動済みなら状態を表示）\n"
+  "  sniplite-trans capture             キャプチャ開始（F1 と同じ）\n"
+  "  sniplite-trans capture --full --out a.png        画面全体をファイルに保存\n"
+  "  sniplite-trans capture --rect 0,0,800,600        この範囲をクリップボードにコピー\n"
+  "  sniplite-trans capture --wait --out フォルダー\\  範囲を選んでフォルダーに保存、終わってから戻る\n"
+  "  sniplite-trans capture --wait --once             起動していなければ、終わったら終了\n"
+  "  sniplite-trans pin [画像]          画像をピン留め（省略時はクリップボード）\n"
+  "  sniplite-trans pick                カラーピッカーを開き、クリックで色をコピー（連続可）\n"
+  "  sniplite-trans ocr                 範囲を選んで文字を読み取る。--copy でそのままコピー\n"
+  "  sniplite-trans settings            設定を開く\n"
+  "  sniplite-trans update              更新を確認（--install で新バージョンをインストール）\n"
+  "  sniplite-trans status              状態を表示\n"
+  "  sniplite-trans quit                終了\n"
   "\n"
   "ヒント：\n"
   "  capture には --clip（コピー）と --pin（ピン留め）も付けられます（併用可）。--out にはフォルダーも指定可\n"
@@ -106,19 +106,19 @@ X(HELP,
 
   ": 가볍고 빠른 화면 캡처 도구\n"
   "\n"
-  "  sniplite                     시작 (실행 중이면 상태 표시)\n"
-  "  sniplite capture             캡처 시작 (F1과 같음)\n"
-  "  sniplite capture --full --out a.png        전체 화면을 파일로 저장\n"
-  "  sniplite capture --rect 0,0,800,600        이 영역을 클립보드에 복사\n"
-  "  sniplite capture --wait --out 폴더\\        영역을 골라 폴더에 저장, 끝나면 돌아옴\n"
-  "  sniplite capture --wait --once             실행 중이 아니었으면 끝난 뒤 종료\n"
-  "  sniplite pin [이미지]        화면에 고정 (이미지가 없으면 클립보드)\n"
-  "  sniplite pick                색상 추출기를 열고 클릭해 색 복사 (연속 가능)\n"
-  "  sniplite ocr                 영역을 선택해 텍스트 인식, --copy 는 바로 복사\n"
-  "  sniplite settings            설정 열기\n"
-  "  sniplite update              업데이트 확인 (--install로 새 버전 설치)\n"
-  "  sniplite status              상태 표시\n"
-  "  sniplite quit                종료\n"
+  "  sniplite-trans                     시작 (실행 중이면 상태 표시)\n"
+  "  sniplite-trans capture             캡처 시작 (F1과 같음)\n"
+  "  sniplite-trans capture --full --out a.png        전체 화면을 파일로 저장\n"
+  "  sniplite-trans capture --rect 0,0,800,600        이 영역을 클립보드에 복사\n"
+  "  sniplite-trans capture --wait --out 폴더\\        영역을 골라 폴더에 저장, 끝나면 돌아옴\n"
+  "  sniplite-trans capture --wait --once             실행 중이 아니었으면 끝난 뒤 종료\n"
+  "  sniplite-trans pin [이미지]        화면에 고정 (이미지가 없으면 클립보드)\n"
+  "  sniplite-trans pick                색상 추출기를 열고 클릭해 색 복사 (연속 가능)\n"
+  "  sniplite-trans ocr                 영역을 선택해 텍스트 인식, --copy 는 바로 복사\n"
+  "  sniplite-trans settings            설정 열기\n"
+  "  sniplite-trans update              업데이트 확인 (--install로 새 버전 설치)\n"
+  "  sniplite-trans status              상태 표시\n"
+  "  sniplite-trans quit                종료\n"
   "\n"
   "팁:\n"
   "  capture에 --clip(복사), --pin(고정)을 함께 쓸 수 있습니다. --out에는 폴더도 됩니다\n"
@@ -130,19 +130,19 @@ X(HELP,
 
   " : des captures d'écran rapides et légères\n"
   "\n"
-  "  sniplite                     démarrer (ou afficher l'état si déjà lancé)\n"
-  "  sniplite capture             lancer une capture, comme avec F1\n"
-  "  sniplite capture --full --out a.png        enregistrer tout l'écran dans un fichier\n"
-  "  sniplite capture --rect 0,0,800,600        copier cette zone dans le presse-papiers\n"
-  "  sniplite capture --wait --out dossier\\     choisir une zone pour ce dossier, attendre la fin\n"
-  "  sniplite capture --wait --once             s'il ne tournait pas : quitte une fois fini\n"
-  "  sniplite pin [image]         épingler une image, sinon le presse-papiers\n"
-  "  sniplite pick                ouvrir la pipette ; un clic copie la couleur (reste ouvert)\n"
-  "  sniplite ocr                 sélectionner une zone et lire son texte ; --copy le copie aussitôt\n"
-  "  sniplite settings            ouvrir les préférences\n"
-  "  sniplite update              chercher une mise à jour ; --install l'installe\n"
-  "  sniplite status              afficher l'état\n"
-  "  sniplite quit                quitter\n"
+  "  sniplite-trans                     démarrer (ou afficher l'état si déjà lancé)\n"
+  "  sniplite-trans capture             lancer une capture, comme avec F1\n"
+  "  sniplite-trans capture --full --out a.png        enregistrer tout l'écran dans un fichier\n"
+  "  sniplite-trans capture --rect 0,0,800,600        copier cette zone dans le presse-papiers\n"
+  "  sniplite-trans capture --wait --out dossier\\     choisir une zone pour ce dossier, attendre la fin\n"
+  "  sniplite-trans capture --wait --once             s'il ne tournait pas : quitte une fois fini\n"
+  "  sniplite-trans pin [image]         épingler une image, sinon le presse-papiers\n"
+  "  sniplite-trans pick                ouvrir la pipette ; un clic copie la couleur (reste ouvert)\n"
+  "  sniplite-trans ocr                 sélectionner une zone et lire son texte ; --copy le copie aussitôt\n"
+  "  sniplite-trans settings            ouvrir les préférences\n"
+  "  sniplite-trans update              chercher une mise à jour ; --install l'installe\n"
+  "  sniplite-trans status              afficher l'état\n"
+  "  sniplite-trans quit                quitter\n"
   "\n"
   "Astuces :\n"
   "  capture accepte aussi --clip (copier) et --pin (épingler), ensemble si besoin ; --out accepte un dossier\n"
@@ -154,19 +154,19 @@ X(HELP,
 
   ": schnelles, schlankes Screenshot-Tool\n"
   "\n"
-  "  sniplite                     starten (zeigt den Status, wenn es schon läuft)\n"
-  "  sniplite capture             Aufnahme starten, wie mit F1\n"
-  "  sniplite capture --full --out a.png        ganzen Bildschirm in eine Datei speichern\n"
-  "  sniplite capture --rect 0,0,800,600        diesen Bereich in die Zwischenablage kopieren\n"
-  "  sniplite capture --wait --out Ordner\\      Bereich wählen, in diesen Ordner; wartet bis zum Ende\n"
-  "  sniplite capture --wait --once             lief es noch nicht: beendet sich danach\n"
-  "  sniplite pin [Bild]          Bild anheften, ohne Bild die Zwischenablage\n"
-  "  sniplite pick                Farbwähler öffnen; Klick kopiert die Farbe (bleibt offen)\n"
-  "  sniplite ocr                 Bereich wählen und Text erkennen; --copy kopiert ihn sofort\n"
-  "  sniplite settings            Einstellungen öffnen\n"
-  "  sniplite update              nach Updates suchen; --install installiert die neue Version\n"
-  "  sniplite status              Status anzeigen\n"
-  "  sniplite quit                beenden\n"
+  "  sniplite-trans                     starten (zeigt den Status, wenn es schon läuft)\n"
+  "  sniplite-trans capture             Aufnahme starten, wie mit F1\n"
+  "  sniplite-trans capture --full --out a.png        ganzen Bildschirm in eine Datei speichern\n"
+  "  sniplite-trans capture --rect 0,0,800,600        diesen Bereich in die Zwischenablage kopieren\n"
+  "  sniplite-trans capture --wait --out Ordner\\      Bereich wählen, in diesen Ordner; wartet bis zum Ende\n"
+  "  sniplite-trans capture --wait --once             lief es noch nicht: beendet sich danach\n"
+  "  sniplite-trans pin [Bild]          Bild anheften, ohne Bild die Zwischenablage\n"
+  "  sniplite-trans pick                Farbwähler öffnen; Klick kopiert die Farbe (bleibt offen)\n"
+  "  sniplite-trans ocr                 Bereich wählen und Text erkennen; --copy kopiert ihn sofort\n"
+  "  sniplite-trans settings            Einstellungen öffnen\n"
+  "  sniplite-trans update              nach Updates suchen; --install installiert die neue Version\n"
+  "  sniplite-trans status              Status anzeigen\n"
+  "  sniplite-trans quit                beenden\n"
   "\n"
   "Tipps:\n"
   "  capture kennt auch --clip (kopieren) und --pin (anheften), auch zusammen; --out nimmt auch einen Ordner\n"
@@ -178,19 +178,19 @@ X(HELP,
 
   ": capturas de pantalla rápidas y ligeras\n"
   "\n"
-  "  sniplite                     iniciar (o ver el estado si ya está en ejecución)\n"
-  "  sniplite capture             iniciar una captura, como con F1\n"
-  "  sniplite capture --full --out a.png        guardar toda la pantalla en un archivo\n"
-  "  sniplite capture --rect 0,0,800,600        copiar esa zona al portapapeles\n"
-  "  sniplite capture --wait --out carpeta\\     elegir una zona para esa carpeta y esperar al final\n"
-  "  sniplite capture --wait --once             si no estaba abierto: se cierra al terminar\n"
-  "  sniplite pin [imagen]        fijar una imagen o, sin ella, el portapapeles\n"
-  "  sniplite pick                abrir el cuentagotas; un clic copia el color (sigue abierto)\n"
-  "  sniplite ocr                 seleccionar una zona y leer su texto; --copy lo copia al momento\n"
-  "  sniplite settings            abrir los ajustes\n"
-  "  sniplite update              buscar actualizaciones; --install instala la nueva versión\n"
-  "  sniplite status              ver el estado\n"
-  "  sniplite quit                salir\n"
+  "  sniplite-trans                     iniciar (o ver el estado si ya está en ejecución)\n"
+  "  sniplite-trans capture             iniciar una captura, como con F1\n"
+  "  sniplite-trans capture --full --out a.png        guardar toda la pantalla en un archivo\n"
+  "  sniplite-trans capture --rect 0,0,800,600        copiar esa zona al portapapeles\n"
+  "  sniplite-trans capture --wait --out carpeta\\     elegir una zona para esa carpeta y esperar al final\n"
+  "  sniplite-trans capture --wait --once             si no estaba abierto: se cierra al terminar\n"
+  "  sniplite-trans pin [imagen]        fijar una imagen o, sin ella, el portapapeles\n"
+  "  sniplite-trans pick                abrir el cuentagotas; un clic copia el color (sigue abierto)\n"
+  "  sniplite-trans ocr                 seleccionar una zona y leer su texto; --copy lo copia al momento\n"
+  "  sniplite-trans settings            abrir los ajustes\n"
+  "  sniplite-trans update              buscar actualizaciones; --install instala la nueva versión\n"
+  "  sniplite-trans status              ver el estado\n"
+  "  sniplite-trans quit                salir\n"
   "\n"
   "Consejos:\n"
   "  capture también admite --clip (copiar) y --pin (fijar), juntos si quieres; --out admite una carpeta\n"
@@ -201,20 +201,20 @@ X(HELP,
   "Códigos de salida: 0 correcto, 1 error, 2 argumentos incorrectos, 3 no iniciado, 4 nada que fijar, 5 atajo en uso, 6 cancelada\n")
 
 X(CANNOT_START,
-  "无法启动 sniplite.exe\n", "無法啟動 sniplite.exe\n", "Cannot start sniplite.exe\n",
-  "sniplite.exe を起動できません\n", "sniplite.exe를 시작할 수 없습니다\n",
-  "Impossible de lancer sniplite.exe\n", "sniplite.exe lässt sich nicht starten\n",
-  "No se puede iniciar sniplite.exe\n")
+  "无法启动 sniplite-trans.exe\n", "無法啟動 sniplite-trans.exe\n", "Cannot start sniplite-trans.exe\n",
+  "sniplite-trans.exe を起動できません\n", "sniplite-trans.exe를 시작할 수 없습니다\n",
+  "Impossible de lancer sniplite-trans.exe\n", "sniplite-trans.exe lässt sich nicht starten\n",
+  "No se puede iniciar sniplite-trans.exe\n")
 X(START_FAILED,
-  "sniplite.exe 没有正常启动\n", "sniplite.exe 沒有正常啟動\n", "sniplite.exe did not start properly\n",
-  "sniplite.exe が正常に起動しませんでした\n", "sniplite.exe가 제대로 시작되지 않았습니다\n",
-  "sniplite.exe n'a pas démarré correctement\n", "sniplite.exe ist nicht richtig gestartet\n",
-  "sniplite.exe no se inició correctamente\n")
+  "sniplite-trans.exe 没有正常启动\n", "sniplite-trans.exe 沒有正常啟動\n", "sniplite-trans.exe did not start properly\n",
+  "sniplite-trans.exe が正常に起動しませんでした\n", "sniplite-trans.exe가 제대로 시작되지 않았습니다\n",
+  "sniplite-trans.exe n'a pas démarré correctement\n", "sniplite-trans.exe ist nicht richtig gestartet\n",
+  "sniplite-trans.exe no se inició correctamente\n")
 X(UPD_USAGE,
-  "用法：sniplite update [--install] [--json]\n", "用法：sniplite update [--install] [--json]\n",
-  "Usage: sniplite update [--install] [--json]\n", "使い方：sniplite update [--install] [--json]\n",
-  "사용법: sniplite update [--install] [--json]\n", "Usage : sniplite update [--install] [--json]\n",
-  "Aufruf: sniplite update [--install] [--json]\n", "Uso: sniplite update [--install] [--json]\n")
+  "用法：sniplite-trans update [--install] [--json]\n", "用法：sniplite-trans update [--install] [--json]\n",
+  "Usage: sniplite-trans update [--install] [--json]\n", "使い方：sniplite-trans update [--install] [--json]\n",
+  "사용법: sniplite-trans update [--install] [--json]\n", "Usage : sniplite-trans update [--install] [--json]\n",
+  "Aufruf: sniplite-trans update [--install] [--json]\n", "Uso: sniplite-trans update [--install] [--json]\n")
 X(DOWNLOADING,
   "正在下载新版本...\n", "正在下載新版本...\n", "Downloading the new version...\n",
   "新バージョンをダウンロード中...\n", "새 버전 다운로드 중...\n",
@@ -234,14 +234,14 @@ X(UPD_FAILED,
   "Échec de la mise à jour. Réessayez plus tard\n", "Update fehlgeschlagen. Später erneut versuchen\n",
   "Error al actualizar. Inténtalo más tarde\n")
 X(NEWER,
-  "有新版本 %s（现在是 %s），运行 sniplite update --install 安装\n",
-  "有新版本 %s（現在是 %s），執行 sniplite update --install 安裝\n",
-  "New version %s (this is %s). Run sniplite update --install to install it\n",
-  "新バージョン %s があります（現在は %s）。sniplite update --install でインストールできます\n",
-  "새 버전 %s (현재 %s). sniplite update --install로 설치하세요\n",
-  "Nouvelle version %s (actuelle : %s). Lancez sniplite update --install pour l'installer\n",
-  "Neue Version %s (installiert: %s). Mit sniplite update --install installieren\n",
-  "Nueva versión %s (actual: %s). Ejecuta sniplite update --install para instalarla\n")
+  "有新版本 %s（现在是 %s），运行 sniplite-trans update --install 安装\n",
+  "有新版本 %s（現在是 %s），執行 sniplite-trans update --install 安裝\n",
+  "New version %s (this is %s). Run sniplite-trans update --install to install it\n",
+  "新バージョン %s があります（現在は %s）。sniplite-trans update --install でインストールできます\n",
+  "새 버전 %s (현재 %s). sniplite-trans update --install로 설치하세요\n",
+  "Nouvelle version %s (actuelle : %s). Lancez sniplite-trans update --install pour l'installer\n",
+  "Neue Version %s (installiert: %s). Mit sniplite-trans update --install installieren\n",
+  "Nueva versión %s (actual: %s). Ejecuta sniplite-trans update --install para instalarla\n")
 X(NO_RELEASE,
   "还没有发布的版本\n", "還沒有發布的版本\n", "No release yet\n", "まだリリースがありません\n",
   "아직 공개된 버전이 없습니다\n", "Aucune version publiée\n", "Noch keine Version veröffentlicht\n",
@@ -251,21 +251,21 @@ X(LATEST,
   "최신 버전입니다 (%s)\n", "%s est la dernière version\n", "%s ist die neueste Version\n",
   "%s es la última versión\n")
 X(NOT_RUNNING,
-  "sniplite 没有在运行\n", "sniplite 沒有在執行\n", "sniplite is not running\n",
-  "sniplite は起動していません\n", "sniplite가 실행 중이 아닙니다\n", "sniplite n'est pas lancé\n",
-  "sniplite läuft nicht\n", "sniplite no está en ejecución\n")
+  "sniplite-trans 没有在运行\n", "sniplite-trans 沒有在執行\n", "sniplite-trans is not running\n",
+  "sniplite-trans は起動していません\n", "sniplite-trans가 실행 중이 아닙니다\n", "sniplite-trans n'est pas lancé\n",
+  "sniplite-trans läuft nicht\n", "sniplite-trans no está en ejecución\n")
 X(GONE,
-  "sniplite 在截图结束前退出了\n", "sniplite 在截圖結束前結束了\n", "sniplite quit before the capture ended\n",
-  "キャプチャの終了前に sniplite が終了しました\n", "캡처가 끝나기 전에 sniplite가 종료되었습니다\n",
-  "sniplite s'est fermé avant la fin de la capture\n", "sniplite wurde vor dem Ende der Aufnahme beendet\n",
-  "sniplite se cerró antes de terminar la captura\n")
+  "sniplite-trans 在截图结束前退出了\n", "sniplite-trans 在截圖結束前結束了\n", "sniplite-trans quit before the capture ended\n",
+  "キャプチャの終了前に sniplite-trans が終了しました\n", "캡처가 끝나기 전에 sniplite-trans가 종료되었습니다\n",
+  "sniplite-trans s'est fermé avant la fin de la capture\n", "sniplite-trans wurde vor dem Ende der Aufnahme beendet\n",
+  "sniplite-trans se cerró antes de terminar la captura\n")
 X(NO_CONNECT,
-  "无法连接 sniplite 后台进程\n", "無法連線到 sniplite 背景處理程序\n",
-  "Cannot reach the sniplite background process\n", "sniplite のバックグラウンドプロセスに接続できません\n",
-  "sniplite 백그라운드 프로세스에 연결할 수 없습니다\n",
-  "Impossible de joindre le processus d'arrière-plan de sniplite\n",
-  "Der Hintergrundprozess von sniplite ist nicht erreichbar\n",
-  "No se puede conectar con el proceso en segundo plano de sniplite\n")
+  "无法连接 sniplite-trans 后台进程\n", "無法連線到 sniplite-trans 背景處理程序\n",
+  "Cannot reach the sniplite-trans background process\n", "sniplite-trans のバックグラウンドプロセスに接続できません\n",
+  "sniplite-trans 백그라운드 프로세스에 연결할 수 없습니다\n",
+  "Impossible de joindre le processus d'arrière-plan de sniplite-trans\n",
+  "Der Hintergrundprozess von sniplite-trans ist nicht erreichbar\n",
+  "No se puede conectar con el proceso en segundo plano de sniplite-trans\n")
 
 #endif
 
@@ -274,8 +274,8 @@ X(NO_CONNECT,
 X(FONT, "Microsoft YaHei UI", "Microsoft JhengHei UI", "Segoe UI", "Yu Gothic UI", "Malgun Gothic", "Segoe UI",
   "Segoe UI", "Segoe UI")
 X(S_CAPTION,
-  "安装 sniplite", "安裝 sniplite", "Install sniplite", "sniplite のインストール", "sniplite 설치",
-  "Installer sniplite", "sniplite installieren", "Instalar sniplite")
+  "安装 sniplite-trans", "安裝 sniplite-trans", "Install sniplite-trans", "sniplite-trans のインストール", "sniplite-trans 설치",
+  "Installer sniplite-trans", "sniplite-trans installieren", "Instalar sniplite-trans")
 X(S_SUB,
   "极度轻量的快速截图贴图工具", "極度輕量的快速截圖貼圖工具", "A tiny, fast screenshot and pin tool",
   "超軽量で高速なスクリーンショット＆ピン留めツール", "아주 가볍고 빠른 화면 캡처, 고정 도구",
@@ -298,10 +298,10 @@ X(S_OCR,
 X(S_INSTALL, "安装", "安裝", "Install", "インストール", "설치", "Installer", "Installieren", "Instalar")
 X(S_CANCEL, "取消", "取消", "Cancel", "キャンセル", "취소", "Annuler", "Abbrechen", "Cancelar")
 X(S_DONE_OWN,
-  "装好了，sniplite 已在后台运行。", "裝好了，sniplite 已在背景執行。",
-  "Done. sniplite is running in the background.", "完了しました。sniplite はバックグラウンドで実行中です。",
-  "설치 완료. sniplite가 백그라운드에서 실행 중입니다.", "C'est prêt. sniplite tourne en arrière-plan.",
-  "Fertig. sniplite läuft im Hintergrund.", "Listo. sniplite se ejecuta en segundo plano.")
+  "装好了，sniplite-trans 已在后台运行。", "裝好了，sniplite-trans 已在背景執行。",
+  "Done. sniplite-trans is running in the background.", "完了しました。sniplite-trans はバックグラウンドで実行中です。",
+  "설치 완료. sniplite-trans가 백그라운드에서 실행 중입니다.", "C'est prêt. sniplite-trans tourne en arrière-plan.",
+  "Fertig. sniplite-trans läuft im Hintergrund.", "Listo. sniplite-trans se ejecuta en segundo plano.")
 X(S_DONE,
   "装好了，按 F1 截图，按 F3 贴图。", "裝好了，按 F1 截圖，按 F3 貼圖。",
   "Done. Press F1 to capture, F3 to pin.", "完了しました。F1 でキャプチャ、F3 でピン留めできます。",
@@ -318,8 +318,8 @@ X(S_FAILED,
   "Error al instalar: no se pueden escribir los archivos del programa.")
 /* also the name of the Start menu shortcut (install.h) */
 X(UNINST_TITLE,
-  "卸载 sniplite", "解除安裝 sniplite", "Uninstall sniplite", "sniplite のアンインストール", "sniplite 제거",
-  "Désinstaller sniplite", "sniplite deinstallieren", "Desinstalar sniplite")
+  "卸载 sniplite-trans", "解除安裝 sniplite-trans", "Uninstall sniplite-trans", "sniplite-trans のアンインストール", "sniplite-trans 제거",
+  "Désinstaller sniplite-trans", "sniplite-trans deinstallieren", "Desinstalar sniplite-trans")
 
 #else
 
@@ -332,10 +332,10 @@ X(ERR_MISSING_VALUE,
   "%s 后面缺少参数值\n", "%s 後面缺少參數值\n", "%s needs a value\n", "%s に値がありません\n",
   "%s 뒤에 값이 없습니다\n", "%s : valeur manquante\n", "%s braucht einen Wert\n", "%s necesita un valor\n")
 X(ERR_UNKNOWN_ARG,
-  "不认识的参数：%s（用 sniplite help 查看用法）\n", "未知的參數：%s（用 sniplite help 查看用法）\n",
-  "Unknown option: %s (see sniplite help)\n", "不明なオプション：%s（使い方は sniplite help）\n",
-  "알 수 없는 옵션: %s (sniplite help 참고)\n", "Option inconnue : %s (voir sniplite help)\n",
-  "Unbekannte Option: %s (siehe sniplite help)\n", "Opción desconocida: %s (ver sniplite help)\n")
+  "不认识的参数：%s（用 sniplite-trans help 查看用法）\n", "未知的參數：%s（用 sniplite-trans help 查看用法）\n",
+  "Unknown option: %s (see sniplite-trans help)\n", "不明なオプション：%s（使い方は sniplite-trans help）\n",
+  "알 수 없는 옵션: %s (sniplite-trans help 참고)\n", "Option inconnue : %s (voir sniplite-trans help)\n",
+  "Unbekannte Option: %s (siehe sniplite-trans help)\n", "Opción desconocida: %s (ver sniplite-trans help)\n")
 X(ERR_BAD_HOTKEY,
   "无法识别的热键：%s（例：F1、Ctrl+Alt+A、Shift+F3、none）\n",
   "無法辨識的快速鍵：%s（例：F1、Ctrl+Alt+A、Shift+F3、none）\n",
@@ -372,9 +372,9 @@ X(ST_HK_PICK,
   "取色器热键", "取色器快速鍵", "Picker key", "カラーピッカーキー", "색상 추출 단축키", "Touche pipette",
   "Farbwähler-Taste", "Atajo cuentagotas")
 X(ST_RUNNING,
-  "sniplite %s 正在后台运行（PID %lu）\n", "sniplite %s 正在背景執行（PID %lu）\n",
-  "sniplite %s is running (PID %lu)\n", "sniplite %s 実行中（PID %lu）\n", "sniplite %s 실행 중 (PID %lu)\n",
-  "sniplite %s est lancé (PID %lu)\n", "sniplite %s läuft (PID %lu)\n", "sniplite %s en ejecución (PID %lu)\n")
+  "sniplite-trans %s 正在后台运行（PID %lu）\n", "sniplite-trans %s 正在背景執行（PID %lu）\n",
+  "sniplite-trans %s is running (PID %lu)\n", "sniplite-trans %s 実行中（PID %lu）\n", "sniplite-trans %s 실행 중 (PID %lu)\n",
+  "sniplite-trans %s est lancé (PID %lu)\n", "sniplite-trans %s läuft (PID %lu)\n", "sniplite-trans %s en ejecución (PID %lu)\n")
 X(UNSET, "未设置", "未設定", "None", "未設定", "없음", "Aucun", "Nicht belegt", "Sin asignar")
 X(ST_HK_FAILED,
   "（注册失败：可能已被其他程序占用）", "（註冊失敗：可能已被其他程式佔用）",
@@ -410,8 +410,8 @@ X(TRAY_PIN,
   "\n贴图 %s", "\n貼圖 %s", "\nPin %s", "\nピン留め %s", "\n고정 %s", "\nÉpingler %s", "\nAnheften %s",
   "\nFijar %s")
 X(UPD_BALLOON_TITLE,
-  "sniplite 有新版本", "sniplite 有新版本", "sniplite update", "sniplite の新バージョン", "sniplite 새 버전",
-  "Mise à jour de sniplite", "sniplite-Update", "Actualización de sniplite")
+  "sniplite-trans 有新版本", "sniplite-trans 有新版本", "sniplite-trans update", "sniplite-trans の新バージョン", "sniplite-trans 새 버전",
+  "Mise à jour de sniplite-trans", "sniplite-trans-Update", "Actualización de sniplite-trans")
 X(UPD_BALLOON_TEXT,
   "%s 已发布，点这里更新。", "%s 已發布，點這裡更新。", "%s is out. Click to update.",
   "%s が公開されました。クリックで更新できます。", "%s 출시. 클릭하여 업데이트하세요.",
@@ -493,17 +493,17 @@ X(PIN_DONE,
   "已贴图 %d×%d\n", "已貼圖 %d×%d\n", "Pinned %d×%d\n", "%d×%d をピン留めしました\n", "%d×%d 고정됨\n",
   "Épinglé %d×%d\n", "%d×%d angeheftet\n", "Fijado %d×%d\n")
 X(QUIT_DONE,
-  "sniplite 已退出\n", "sniplite 已結束\n", "sniplite has quit\n", "sniplite を終了しました\n",
-  "sniplite 종료됨\n", "sniplite est fermé\n", "sniplite beendet\n", "sniplite se ha cerrado\n")
+  "sniplite-trans 已退出\n", "sniplite-trans 已結束\n", "sniplite-trans has quit\n", "sniplite-trans を終了しました\n",
+  "sniplite-trans 종료됨\n", "sniplite-trans est fermé\n", "sniplite-trans beendet\n", "sniplite-trans se ha cerrado\n")
 X(ERR_SETTINGS,
   "无法打开首选项\n", "無法開啟偏好設定\n", "Cannot open Settings\n", "設定を開けません\n",
   "설정을 열 수 없습니다\n", "Impossible d'ouvrir les préférences\n", "Einstellungen lassen sich nicht öffnen\n",
   "No se pueden abrir los ajustes\n")
 X(ERR_UNKNOWN_CMD,
-  "不认识的命令：%s（用 sniplite help 查看用法）\n", "未知的指令：%s（用 sniplite help 查看用法）\n",
-  "Unknown command: %s (see sniplite help)\n", "不明なコマンド：%s（使い方は sniplite help）\n",
-  "알 수 없는 명령: %s (sniplite help 참고)\n", "Commande inconnue : %s (voir sniplite help)\n",
-  "Unbekannter Befehl: %s (siehe sniplite help)\n", "Comando desconocido: %s (ver sniplite help)\n")
+  "不认识的命令：%s（用 sniplite-trans help 查看用法）\n", "未知的指令：%s（用 sniplite-trans help 查看用法）\n",
+  "Unknown command: %s (see sniplite-trans help)\n", "不明なコマンド：%s（使い方は sniplite-trans help）\n",
+  "알 수 없는 명령: %s (sniplite-trans help 참고)\n", "Commande inconnue : %s (voir sniplite-trans help)\n",
+  "Unbekannter Befehl: %s (siehe sniplite-trans help)\n", "Comando desconocido: %s (ver sniplite-trans help)\n")
 
 /* ---- tray menu ---- */
 X(M_CAPTURE, "截屏", "截圖", "Capture", "キャプチャ", "캡처", "Capturer", "Aufnehmen", "Capturar")
@@ -527,8 +527,8 @@ X(M_UPDATE,
   "检查更新", "檢查更新", "Check for updates", "更新を確認", "업데이트 확인", "Rechercher des mises à jour",
   "Nach Updates suchen", "Buscar actualizaciones")
 X(M_ABOUT,
-  "关于 sniplite", "關於 sniplite", "About sniplite", "sniplite について", "sniplite 정보",
-  "À propos de sniplite", "Über sniplite", "Acerca de sniplite")
+  "关于 sniplite-trans", "關於 sniplite-trans", "About sniplite-trans", "sniplite-trans について", "sniplite-trans 정보",
+  "À propos de sniplite-trans", "Über sniplite-trans", "Acerca de sniplite-trans")
 X(M_EXIT, "退出", "結束", "Quit", "終了", "종료", "Quitter", "Beenden", "Salir")
 X(TAGLINE,
   "轻量、快速的截图与贴图工具", "輕量、快速的截圖與貼圖工具", "A light, fast screenshot and pin tool",
@@ -552,13 +552,13 @@ X(HK_WARN_2,
   "\nÄndern lassen sie sich in den Einstellungen über das Tray-Symbol.",
   "\nCámbialos en los ajustes, desde el icono de la bandeja.")
 
-/* ---- preferences (settings.c, sniplite.rc) ---- */
+/* ---- preferences (settings.c, sniplite-trans.rc) ---- */
 X(SETTINGS_TITLE,
-  "sniplite 首选项", "sniplite 偏好設定", "sniplite Settings", "sniplite 設定", "sniplite 설정",
-  "Préférences de sniplite", "sniplite-Einstellungen", "Ajustes de sniplite")
+  "sniplite-trans 首选项", "sniplite-trans 偏好設定", "sniplite-trans Settings", "sniplite-trans 設定", "sniplite-trans 설정",
+  "Préférences de sniplite-trans", "sniplite-trans-Einstellungen", "Ajustes de sniplite-trans")
 X(SHORTCUTS_TITLE,
-  "sniplite 快捷键", "sniplite 快速鍵", "sniplite Shortcuts", "sniplite ショートカット", "sniplite 단축키",
-  "Raccourcis de sniplite", "sniplite-Tastenkürzel", "Atajos de sniplite")
+  "sniplite-trans 快捷键", "sniplite-trans 快速鍵", "sniplite-trans Shortcuts", "sniplite-trans ショートカット", "sniplite-trans 단축키",
+  "Raccourcis de sniplite-trans", "sniplite-trans-Tastenkürzel", "Atajos de sniplite-trans")
 /* the tabs, in the order of PG_* */
 X(TAB_GENERAL, "常规", "一般", "General", "全般", "일반", "Général", "Allgemein", "General")
 X(TAB_CAPTURE, "截图", "截圖", "Capture", "キャプチャ", "캡처", "Capture", "Aufnahme", "Captura")
@@ -843,14 +843,14 @@ X(U_NET_FAILED,
   "確認に失敗。接続を確認してください。", "확인 실패. 네트워크를 확인하세요.", "Échec. Vérifiez le réseau.",
   "Fehlgeschlagen. Netzwerk prüfen.", "Error. Revisa la conexión.")
 X(U_CONFIRM,
-  "更新时 sniplite 会重新启动，屏幕上的贴图会关掉。\n要继续吗？",
-  "更新時 sniplite 會重新啟動，螢幕上的貼圖會關掉。\n要繼續嗎？",
-  "Updating restarts sniplite and closes the pins on screen.\nContinue?",
-  "更新すると sniplite が再起動し、画面上のピンは閉じられます。\n続けますか？",
-  "업데이트하면 sniplite가 다시 시작되고 화면의 고정 이미지가 닫힙니다.\n계속할까요?",
-  "La mise à jour relance sniplite et ferme les épingles à l'écran.\nContinuer ?",
-  "Das Update startet sniplite neu und schließt die Pins auf dem Bildschirm.\nFortfahren?",
-  "Al actualizar, sniplite se reinicia y se cierran las imágenes fijadas.\n¿Continuar?")
+  "更新时 sniplite-trans 会重新启动，屏幕上的贴图会关掉。\n要继续吗？",
+  "更新時 sniplite-trans 會重新啟動，螢幕上的貼圖會關掉。\n要繼續嗎？",
+  "Updating restarts sniplite-trans and closes the pins on screen.\nContinue?",
+  "更新すると sniplite-trans が再起動し、画面上のピンは閉じられます。\n続けますか？",
+  "업데이트하면 sniplite-trans가 다시 시작되고 화면의 고정 이미지가 닫힙니다.\n계속할까요?",
+  "La mise à jour relance sniplite-trans et ferme les épingles à l'écran.\nContinuer ?",
+  "Das Update startet sniplite-trans neu und schließt die Pins auf dem Bildschirm.\nFortfahren?",
+  "Al actualizar, sniplite-trans se reinicia y se cierran las imágenes fijadas.\n¿Continuar?")
 X(U_DOWNLOADING, "正在下载...", "正在下載...", "Downloading...", "ダウンロード中...", "다운로드 중...",
   "Téléchargement...", "Download läuft...", "Descargando...")
 X(U_DOWNLOAD_PCT,
@@ -878,34 +878,34 @@ X(AUTOSTART_DEL_FAILED,
 
 /* ---- uninstall (uninstall.c); the title is also the Start menu shortcut's name ---- */
 X(UNINST_TITLE,
-  "卸载 sniplite", "解除安裝 sniplite", "Uninstall sniplite", "sniplite のアンインストール", "sniplite 제거",
-  "Désinstaller sniplite", "sniplite deinstallieren", "Desinstalar sniplite")
+  "卸载 sniplite-trans", "解除安裝 sniplite-trans", "Uninstall sniplite-trans", "sniplite-trans のアンインストール", "sniplite-trans 제거",
+  "Désinstaller sniplite-trans", "sniplite-trans deinstallieren", "Desinstalar sniplite-trans")
 X(UNINST_CONFIRM,
-  "要卸载 sniplite 吗？\n程序、设置和快捷方式都会删除。", "要解除安裝 sniplite 嗎？\n程式、設定和捷徑都會刪除。",
-  "Uninstall sniplite?\nThe program, its settings and shortcuts will be removed.",
-  "sniplite をアンインストールしますか？\nプログラム、設定、ショートカットが削除されます。",
-  "sniplite를 제거할까요?\n프로그램, 설정, 바로 가기가 모두 삭제됩니다.",
-  "Désinstaller sniplite ?\nLe programme, ses réglages et ses raccourcis seront supprimés.",
-  "sniplite deinstallieren?\nProgramm, Einstellungen und Verknüpfungen werden entfernt.",
-  "¿Desinstalar sniplite?\nSe eliminarán el programa, sus ajustes y sus accesos directos.")
+  "要卸载 sniplite-trans 吗？\n程序、设置和快捷方式都会删除。", "要解除安裝 sniplite-trans 嗎？\n程式、設定和捷徑都會刪除。",
+  "Uninstall sniplite-trans?\nThe program, its settings and shortcuts will be removed.",
+  "sniplite-trans をアンインストールしますか？\nプログラム、設定、ショートカットが削除されます。",
+  "sniplite-trans를 제거할까요?\n프로그램, 설정, 바로 가기가 모두 삭제됩니다.",
+  "Désinstaller sniplite-trans ?\nLe programme, ses réglages et ses raccourcis seront supprimés.",
+  "sniplite-trans deinstallieren?\nProgramm, Einstellungen und Verknüpfungen werden entfernt.",
+  "¿Desinstalar sniplite-trans?\nSe eliminarán el programa, sus ajustes y sus accesos directos.")
 X(UNINST_FAILED,
-  "无法完成卸载。请关闭 sniplite 后重试。", "無法完成解除安裝。請關閉 sniplite 後再試。",
-  "Uninstall could not finish. Close sniplite and try again.",
-  "アンインストールできませんでした。sniplite を終了してからやり直してください。",
-  "제거를 완료하지 못했습니다. sniplite를 닫은 후 다시 시도하세요.",
-  "La désinstallation a échoué. Fermez sniplite et réessayez.",
-  "Die Deinstallation konnte nicht abgeschlossen werden. Schließen Sie sniplite und versuchen Sie es erneut.",
-  "No se pudo completar la desinstalación. Cierra sniplite e inténtalo de nuevo.")
+  "无法完成卸载。请关闭 sniplite-trans 后重试。", "無法完成解除安裝。請關閉 sniplite-trans 後再試。",
+  "Uninstall could not finish. Close sniplite-trans and try again.",
+  "アンインストールできませんでした。sniplite-trans を終了してからやり直してください。",
+  "제거를 완료하지 못했습니다. sniplite-trans를 닫은 후 다시 시도하세요.",
+  "La désinstallation a échoué. Fermez sniplite-trans et réessayez.",
+  "Die Deinstallation konnte nicht abgeschlossen werden. Schließen Sie sniplite-trans und versuchen Sie es erneut.",
+  "No se pudo completar la desinstalación. Cierra sniplite-trans e inténtalo de nuevo.")
 
-/* ---- the comments at the top of sniplite.ini (config.c) ---- */
+/* ---- the comments at the top of sniplite-trans.ini (config.c) ---- */
 X(INI_1,
-  "; sniplite 设置（删除本文件即恢复默认）\r\n", "; sniplite 設定（刪除本檔案即還原預設值）\r\n",
-  "; sniplite settings (delete this file to reset them)\r\n",
-  "; sniplite の設定（このファイルを削除すると既定に戻ります）\r\n",
-  "; sniplite 설정 (이 파일을 지우면 기본값으로 돌아갑니다)\r\n",
-  "; Réglages de sniplite (supprimez ce fichier pour les réinitialiser)\r\n",
-  "; sniplite-Einstellungen (Datei löschen setzt sie zurück)\r\n",
-  "; Ajustes de sniplite (borra este archivo para restablecerlos)\r\n")
+  "; sniplite-trans 设置（删除本文件即恢复默认）\r\n", "; sniplite-trans 設定（刪除本檔案即還原預設值）\r\n",
+  "; sniplite-trans settings (delete this file to reset them)\r\n",
+  "; sniplite-trans の設定（このファイルを削除すると既定に戻ります）\r\n",
+  "; sniplite-trans 설정 (이 파일을 지우면 기본값으로 돌아갑니다)\r\n",
+  "; Réglages de sniplite-trans (supprimez ce fichier pour les réinitialiser)\r\n",
+  "; sniplite-trans-Einstellungen (Datei löschen setzt sie zurück)\r\n",
+  "; Ajustes de sniplite-trans (borra este archivo para restablecerlos)\r\n")
 X(INI_2,
   "; 热键写法：F1、Ctrl+Alt+A、Shift+PrtSc，none 表示不用\r\n",
   "; 快速鍵寫法：F1、Ctrl+Alt+A、Shift+PrtSc，none 表示不用\r\n",
@@ -1188,8 +1188,8 @@ X(AI_URL_LABEL, "接口地址", "介面位址", "Address", "アドレス", "주�
 X(AI_MODEL_LABEL, "模型", "模型", "Model", "モデル", "모델", "Modèle", "Modell", "Modelo")
 X(AI_KEY_LABEL, "API Key", "API Key", "API key", "API キー", "API 키", "Clé API", "API-Schlüssel", "Clave de API")
 X(AI_NOTE,
-  "地址写服务地址即可（如 https://api.deepseek.com），\r\n也可以写完整的 .../v1/chat/completions。\r\n\r\n只在点「翻译」时发送识别到的文字，截图本身不会发出。\r\nKey 由 Windows 加密后存进 sniplite.ini。",
-  "位址寫服務位址即可（如 https://api.deepseek.com），\r\n也可以寫完整的 .../v1/chat/completions。\r\n\r\n只在點「翻譯」時傳送辨識到的文字，截圖本身不會送出。\r\nKey 由 Windows 加密後存進 sniplite.ini。",
+  "地址写服务地址即可（如 https://api.deepseek.com），\r\n也可以写完整的 .../v1/chat/completions。\r\n\r\n只在点「翻译」时发送识别到的文字，截图本身不会发出。\r\nKey 由 Windows 加密后存进 sniplite-trans.ini。",
+  "位址寫服務位址即可（如 https://api.deepseek.com），\r\n也可以寫完整的 .../v1/chat/completions。\r\n\r\n只在點「翻譯」時傳送辨識到的文字，截圖本身不會送出。\r\nKey 由 Windows 加密後存進 sniplite-trans.ini。",
   "The service's own address will do (https://api.deepseek.com),\r\nor the full .../v1/chat/completions.\r\n\r\nOnly the text is sent, and only when Translate is clicked; the\r\nscreenshot stays here. The key is kept encrypted by Windows.",
   "サービスのアドレス（https://api.deepseek.com）でも、\r\n.../v1/chat/completions 全体でもかまいません。\r\n\r\n「翻訳」を押したときだけ文字を送ります。スクリーンショットは\r\n送りません。キーは Windows が暗号化して保存します。",
   "서비스 주소(https://api.deepseek.com)만 써도 되고,\r\n.../v1/chat/completions 전체를 써도 됩니다.\r\n\r\n「번역」을 누를 때만 글자를 보내며 스크린샷은 보내지 않습니다.\r\n키는 Windows가 암호화해 저장합니다.",
@@ -1208,14 +1208,14 @@ X(O_WRITE_FAILED, "无法写入程序所在的文件夹。", "無法寫入程式
   "프로그램 폴더에 쓸 수 없습니다.", "Impossible d'écrire dans le dossier du programme.",
   "In den Programmordner kann nicht geschrieben werden.", "No se puede escribir en la carpeta del programa.")
 X(O_HINT,
-  "可选模块，下载约 12 MB，装好后占 23 MB。用来识别截图里的文字和表格，全部在本机完成，不联网。\n模型是 PaddleOCR PP-OCRv6，运行库是 ONNX Runtime，从 sniplite 的 GitHub 发布页下载，附带它们的许可证。",
-  "選用模組，下載約 12 MB，安裝後佔 23 MB。用來辨識截圖裡的文字和表格，全部在本機完成，不連網。\n模型是 PaddleOCR PP-OCRv6，執行庫是 ONNX Runtime，從 sniplite 的 GitHub 發布頁下載，附帶它們的授權條款。",
-  "Optional: a 12 MB download, 23 MB installed. It reads the text and tables in a capture, entirely on this computer.\nModels: PaddleOCR PP-OCRv6. Runtime: ONNX Runtime. Downloaded from sniplite's releases on GitHub, with their licenses.",
-  "オプション: ダウンロード約 12 MB、導入後 23 MB。キャプチャ内の文字と表を、このパソコンだけで読み取ります。\nモデルは PaddleOCR PP-OCRv6、ランタイムは ONNX Runtime。sniplite の GitHub リリースから、ライセンスとともに取得します。",
-  "선택 모듈: 다운로드 약 12 MB, 설치 후 23 MB. 캡처의 글자와 표를 이 컴퓨터에서만 읽습니다.\n모델은 PaddleOCR PP-OCRv6, 런타임은 ONNX Runtime이며 sniplite의 GitHub 릴리스에서 라이선스와 함께 받습니다.",
-  "Facultatif : 12 Mo à télécharger, 23 Mo installés. Lit le texte et les tableaux d'une capture, entièrement sur cet ordinateur.\nModèles : PaddleOCR PP-OCRv6. Moteur : ONNX Runtime. Source : la page GitHub de sniplite, avec leurs licences.",
-  "Optional: 12 MB Download, 23 MB installiert. Liest Text und Tabellen einer Aufnahme, vollständig auf diesem Computer.\nModelle: PaddleOCR PP-OCRv6. Laufzeit: ONNX Runtime. Geladen von der GitHub-Seite von sniplite, samt Lizenzen.",
-  "Opcional: 12 MB de descarga, 23 MB instalado. Lee el texto y las tablas de una captura, todo en este equipo.\nModelos: PaddleOCR PP-OCRv6. Motor: ONNX Runtime. Se descargan de la página de sniplite en GitHub, con sus licencias.")
+  "可选模块，下载约 12 MB，装好后占 23 MB。用来识别截图里的文字和表格，全部在本机完成，不联网。\n模型是 PaddleOCR PP-OCRv6，运行库是 ONNX Runtime，从 sniplite-trans 的 GitHub 发布页下载，附带它们的许可证。",
+  "選用模組，下載約 12 MB，安裝後佔 23 MB。用來辨識截圖裡的文字和表格，全部在本機完成，不連網。\n模型是 PaddleOCR PP-OCRv6，執行庫是 ONNX Runtime，從 sniplite-trans 的 GitHub 發布頁下載，附帶它們的授權條款。",
+  "Optional: a 12 MB download, 23 MB installed. It reads the text and tables in a capture, entirely on this computer.\nModels: PaddleOCR PP-OCRv6. Runtime: ONNX Runtime. Downloaded from sniplite-trans's releases on GitHub, with their licenses.",
+  "オプション: ダウンロード約 12 MB、導入後 23 MB。キャプチャ内の文字と表を、このパソコンだけで読み取ります。\nモデルは PaddleOCR PP-OCRv6、ランタイムは ONNX Runtime。sniplite-trans の GitHub リリースから、ライセンスとともに取得します。",
+  "선택 모듈: 다운로드 약 12 MB, 설치 후 23 MB. 캡처의 글자와 표를 이 컴퓨터에서만 읽습니다.\n모델은 PaddleOCR PP-OCRv6, 런타임은 ONNX Runtime이며 sniplite-trans의 GitHub 릴리스에서 라이선스와 함께 받습니다.",
+  "Facultatif : 12 Mo à télécharger, 23 Mo installés. Lit le texte et les tableaux d'une capture, entièrement sur cet ordinateur.\nModèles : PaddleOCR PP-OCRv6. Moteur : ONNX Runtime. Source : la page GitHub de sniplite-trans, avec leurs licences.",
+  "Optional: 12 MB Download, 23 MB installiert. Liest Text und Tabellen einer Aufnahme, vollständig auf diesem Computer.\nModelle: PaddleOCR PP-OCRv6. Laufzeit: ONNX Runtime. Geladen von der GitHub-Seite von sniplite-trans, samt Lizenzen.",
+  "Opcional: 12 MB de descarga, 23 MB instalado. Lee el texto y las tablas de una captura, todo en este equipo.\nModelos: PaddleOCR PP-OCRv6. Motor: ONNX Runtime. Se descargan de la página de sniplite-trans en GitHub, con sus licencias.")
 
 /* ---- the save dialog (image.S); | stands for the separator between filter parts ---- */
 X(SAVE_FILTER,
@@ -1241,26 +1241,26 @@ X(CAP_CANCELLED,
   "截图已取消\n", "截圖已取消\n", "Capture cancelled\n", "キャプチャをキャンセルしました\n", "캡처 취소됨\n",
   "Capture annulée\n", "Aufnahme abgebrochen\n", "Captura cancelada\n")
 
-/* ---- preferences: opening sniplite for one capture (settings.c) ---- */
+/* ---- preferences: opening sniplite-trans for one capture (settings.c) ---- */
 X(G_OPEN_CAPTURE,
   "打开即截图，截完退出", "開啟即截圖，截完結束", "Capture on opening, quit when done", "起動したらキャプチャし、終わったら終了",
   "실행하면 캡처하고 끝나면 종료", "Capturer à l'ouverture, puis quitter", "Beim Öffnen aufnehmen, danach beenden",
   "Capturar al abrir y luego salir")
 X(G_OPEN_CAPTURE_NOTE,
-  "打开 sniplite 就直接截图，截完（贴图也都关掉后）自动退出。\n开机启动的 sniplite 仍然驻留托盘。\n按住 Shift 打开 sniplite 进入首选项。",
-  "開啟 sniplite 就直接截圖，截完（貼圖也都關閉後）自動結束。\n開機啟動的 sniplite 仍然常駐系統匣。\n按住 Shift 開啟 sniplite 進入偏好設定。",
-  "Opening sniplite now starts a capture; it quits when the capture is done and its pins are closed.\n"
-  "Started with Windows, it still stays in the tray.\nHold Shift while opening sniplite for Settings.",
-  "sniplite を起動するとすぐキャプチャし、終わると（ピンもすべて閉じたら）終了します。\n"
-  "Windows 起動時に実行された sniplite はトレイに残ります。\nShift を押しながら起動すると設定が開きます。",
-  "sniplite를 실행하면 바로 캡처하고, 끝나면(고정 이미지도 모두 닫으면) 종료합니다.\n"
-  "Windows 시작 시 실행된 sniplite는 트레이에 남습니다.\nShift를 누른 채 실행하면 설정이 열립니다.",
-  "Ouvrir sniplite lance une capture ; il se ferme une fois la capture finie et ses épingles fermées.\n"
-  "Lancé au démarrage, il reste dans la zone de notification.\nMaintenez Maj en ouvrant sniplite pour les préférences.",
-  "Beim Öffnen nimmt sniplite gleich auf und beendet sich, wenn die Aufnahme fertig und ihre Pins geschlossen sind.\n"
+  "打开 sniplite-trans 就直接截图，截完（贴图也都关掉后）自动退出。\n开机启动的 sniplite-trans 仍然驻留托盘。\n按住 Shift 打开 sniplite-trans 进入首选项。",
+  "開啟 sniplite-trans 就直接截圖，截完（貼圖也都關閉後）自動結束。\n開機啟動的 sniplite-trans 仍然常駐系統匣。\n按住 Shift 開啟 sniplite-trans 進入偏好設定。",
+  "Opening sniplite-trans now starts a capture; it quits when the capture is done and its pins are closed.\n"
+  "Started with Windows, it still stays in the tray.\nHold Shift while opening sniplite-trans for Settings.",
+  "sniplite-trans を起動するとすぐキャプチャし、終わると（ピンもすべて閉じたら）終了します。\n"
+  "Windows 起動時に実行された sniplite-trans はトレイに残ります。\nShift を押しながら起動すると設定が開きます。",
+  "sniplite-trans를 실행하면 바로 캡처하고, 끝나면(고정 이미지도 모두 닫으면) 종료합니다.\n"
+  "Windows 시작 시 실행된 sniplite-trans는 트레이에 남습니다.\nShift를 누른 채 실행하면 설정이 열립니다.",
+  "Ouvrir sniplite-trans lance une capture ; il se ferme une fois la capture finie et ses épingles fermées.\n"
+  "Lancé au démarrage, il reste dans la zone de notification.\nMaintenez Maj en ouvrant sniplite-trans pour les préférences.",
+  "Beim Öffnen nimmt sniplite-trans gleich auf und beendet sich, wenn die Aufnahme fertig und ihre Pins geschlossen sind.\n"
   "Mit Windows gestartet, bleibt es im Tray.\nUmschalt beim Öffnen gedrückt halten: Einstellungen.",
-  "Abrir sniplite inicia una captura; se cierra al terminarla y cerrar sus imágenes fijadas.\n"
-  "Iniciado con Windows, sigue en la bandeja.\nMantén Mayús al abrir sniplite para los ajustes.")
+  "Abrir sniplite-trans inicia una captura; se cierra al terminarla y cerrar sus imágenes fijadas.\n"
+  "Iniciado con Windows, sigue en la bandeja.\nMantén Mayús al abrir sniplite-trans para los ajustes.")
 
 /* Additional toolbar, tray and settings text. Keep prior ranges contiguous. */
 X(TIP_MORE, "更多操作  Shift+F10", "更多操作  Shift+F10", "More actions  Shift+F10", "その他の操作  Shift+F10",

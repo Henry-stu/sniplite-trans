@@ -4,14 +4,14 @@
 
 #ifdef SNIPLITE_CLI
 1 RT_MANIFEST "cli.manifest"
-#define FILE_DESC "sniplite command line"
-#define FILE_NAME "sniplite.com"
+#define FILE_DESC "sniplite-trans command line"
+#define FILE_NAME "sniplite-trans.com"
 #else
-1 RT_MANIFEST "sniplite.manifest"
-#define FILE_DESC "sniplite screenshot tool"
-#define FILE_NAME "sniplite.exe"
+1 RT_MANIFEST "sniplite-trans.manifest"
+#define FILE_DESC "sniplite-trans screenshot tool"
+#define FILE_NAME "sniplite-trans.exe"
 
-IDI_APP ICON "sniplite.ico"
+IDI_APP ICON "sniplite-trans.ico"
 301 CURSOR "pipette.cur"
 
 /* The dialogs give the places and sizes only. Every text is set when a dialog opens,
@@ -23,7 +23,7 @@ IDI_APP ICON "sniplite.ico"
 IDD_SETTINGS DIALOGEX 0, 0, 408, 270
 STYLE DS_SHELLFONT | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_CLIPCHILDREN
 EXSTYLE WS_EX_APPWINDOW
-CAPTION "sniplite"
+CAPTION "sniplite-trans"
 FONT 9, "Microsoft YaHei UI", 400, 0, 0x86
 BEGIN
 END
@@ -37,7 +37,7 @@ END
 /* Asked before leaving a capture: where the mouse is. */
 IDD_LEAVE DIALOGEX 0, 0, 222, 76
 STYLE DS_SHELLFONT | DS_MODALFRAME | DS_CENTERMOUSE | WS_POPUP | WS_CAPTION | WS_SYSMENU
-CAPTION "sniplite"
+CAPTION "sniplite-trans"
 FONT 9, "Microsoft YaHei UI", 400, 0, 0x86
 BEGIN
     LTEXT           "", IDC_L_TEXT, 10, 10, 202, 24
@@ -49,7 +49,7 @@ END
 /* The selection's position and size, typed in or picked from the presets: where the mouse is. */
 IDD_SIZE DIALOGEX 0, 0, 176, 88
 STYLE DS_SHELLFONT | DS_MODALFRAME | DS_CENTERMOUSE | WS_POPUP | WS_CAPTION | WS_SYSMENU
-CAPTION "sniplite"
+CAPTION "sniplite-trans"
 FONT 9, "Microsoft YaHei UI", 400, 0, 0x86
 BEGIN
     LTEXT           "", IDC_SZ_POS, 10, 12, 54, 10
@@ -80,7 +80,7 @@ BEGIN
     BEGIN
       VALUE "FileDescription", FILE_DESC
       VALUE "FileVersion", "1.7.5"
-      VALUE "ProductName", "sniplite"
+      VALUE "ProductName", "sniplite-trans"
       VALUE "ProductVersion", "1.7.5"
       VALUE "OriginalFilename", FILE_NAME
       VALUE "LegalCopyright", "MIT License"

@@ -51,7 +51,7 @@ static HWND widget(Flow *f, int id, int kind, const WCHAR *text, int x, int y, i
             flags |= WS_TABSTOP | WS_CLIPCHILDREN | CBS_DROPDOWNLIST | CBS_OWNERDRAWFIXED | CBS_HASSTRINGS | WS_VSCROLL;
             break;
         case ROW_KEY:
-            cls = L"sniplite.hotkey";
+            cls = L"sniplite-trans.hotkey";
             flags |= WS_TABSTOP;
             break;
         case ROW_PROGRESS:

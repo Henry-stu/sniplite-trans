@@ -33,14 +33,14 @@ typedef LRESULT(WINAPI *PFN_DefSubclassProc)(HWND, UINT, WPARAM, LPARAM);
 #define WM_APP_SHOW_PAGE (WM_APP + 24)    /* wParam = page, lParam = begin its download; from a second `--settings <page>` */
 #define WM_APP_OCR_PROGRESS (WM_APP + 25) /* wParam = percent */
 #define WM_APP_OCR_DONE (WM_APP + 26)     /* wParam = OCR_GET_... */
-#define WM_APP_SAVE_FAILED (WM_APP + 27)  /* sniplite.ini could not be written */
+#define WM_APP_SAVE_FAILED (WM_APP + 27)  /* sniplite-trans.ini could not be written */
 #define WM_APP_LAYOUT_PAGES (WM_APP + 28) /* after Windows has scaled the dialog and its controls */
 #define WM_APP_LANGUAGE (WM_APP + 32)     /* apply a selection after the native combo returns */
 
 enum { PG_GENERAL, PG_CAPTURE, PG_PIN, PG_PICKER, PG_OCR, PG_AI, PG_HOTKEYS, PG_UPDATE, PG_ABOUT, PG_COUNT };
 static const int kTabLabels[PG_COUNT] = {S_TAB_GENERAL, S_TAB_CAPTURE, S_G_PINS_GROUP, S_P_PICKER,
                                          S_TAB_OCR,     S_AI_TITLE,    S_TAB_HOTKEYS,  S_TAB_UPDATE, S_TAB_ABOUT};
-static const WCHAR kViewport[] = L"sniplite.settings.viewport";
+static const WCHAR kViewport[] = L"sniplite-trans.settings.viewport";
 
 static struct {
     HINSTANCE inst;
@@ -126,7 +126,7 @@ static bool startup_link(WCHAR *path)
 {
     if (FAILED(SHGetFolderPathW(NULL, CSIDL_STARTUP, NULL, 0, path)))
         return false;
-    lstrcatW(path, L"\\sniplite.lnk");
+    lstrcatW(path, L"\\sniplite-trans.lnk");
     return true;
 }
 
@@ -150,7 +150,7 @@ bool autostart_set(bool on)
     if (SUCCEEDED(com_create(&CLSID_ShellLink, &IID_IShellLinkW, (void **)&sh))) {
         IShellLinkW_SetPath(sh, exe);
         IShellLinkW_SetWorkingDirectory(sh, dir);
-        IShellLinkW_SetDescription(sh, L"sniplite");
+        IShellLinkW_SetDescription(sh, L"sniplite-trans");
         if (SUCCEEDED(IShellLinkW_QueryInterface(sh, &IID_IPersistFile, (void **)&pf))) {
             ok = SUCCEEDED(IPersistFile_Save(pf, link, TRUE));
             IPersistFile_Release(pf);
@@ -616,7 +616,7 @@ static DWORD WINAPI fetch_thread(void *p)
 }
 
 /* The installer (/update) closes the background process, swaps the files (a running
- * exe like this one is moved aside) and starts sniplite again. */
+ * exe like this one is moved aside) and starts sniplite-trans again. */
 static DWORD WINAPI install_thread(void *proc)
 {
     DWORD code = 1;
@@ -628,7 +628,7 @@ static DWORD WINAPI install_thread(void *proc)
     return 0;
 }
 
-/* Number of pins on screen; updating restarts sniplite, which closes them. */
+/* Number of pins on screen; updating restarts sniplite-trans, which closes them. */
 static int daemon_pins(void)
 {
     HWND d = ipc_find();
@@ -1992,7 +1992,7 @@ static void helper_init(HINSTANCE inst)
     wc.lpfnWndProc = hk_proc;
     wc.hInstance = inst;
     wc.hCursor = LoadCursorW(NULL, IDC_HAND);
-    wc.lpszClassName = L"sniplite.hotkey";
+    wc.lpszClassName = L"sniplite-trans.hotkey";
     RegisterClassW(&wc);
     wc.lpfnWndProc = viewport_proc;
     wc.hCursor = LoadCursorW(NULL, IDC_ARROW);
@@ -2030,7 +2030,7 @@ int settings_main(HINSTANCE inst, const WCHAR *page)
     lang_dialog_box(inst, IDD_SETTINGS, NULL, main_proc);
     if (S.busy && !S.installing && S.setup[0]) /* closed right after a download */
         DeleteFileW(S.setup);
-    if (g_relaunch) { /* show the new version: ask the new sniplite to open this page */
+    if (g_relaunch) { /* show the new version: ask the new sniplite-trans to open this page */
         HWND d = NULL;
         for (int i = 0; i < 50 && !(d = ipc_find()); i++)
             Sleep(100);

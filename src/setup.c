@@ -1,26 +1,26 @@
-/* sniplite_win_setup_amd64.exe: the installer.
+/* sniplite-trans_win_setup_amd64.exe: the installer.
  *
  * Per-user installation. Copies the app, CLI and standard uninstaller that are
- * embedded as resources into the install folder, adds a Start menu folder (sniplite and
- * its uninstaller), optionally the Startup shortcut, then starts sniplite. The new files
- * are written first (*.new); only then is a running sniplite closed and all files
+ * embedded as resources into the install folder, adds a Start menu folder (sniplite-trans and
+ * its uninstaller), optionally the Startup shortcut, then starts sniplite-trans. The new files
+ * are written first (*.new); only then is a running sniplite-trans closed and all files
  * swapped together. An interrupted swap is rolled back before the next install.
- * Replaced files still in use are kept as *.old for sniplite's next start to clean up.
+ * Replaced files still in use are kept as *.old for sniplite-trans's next start to clean up.
  *
- * The install folder: the one given with /D=, else where sniplite is installed already
- * (the folder its Start menu shortcut points into), else %LOCALAPPDATA%\Programs\sniplite.
+ * The install folder: the one given with /D=, else where sniplite-trans is installed already
+ * (the folder its Start menu shortcut points into), else %LOCALAPPDATA%\Programs\sniplite-trans.
  * A first install may choose another folder in the window; an installation is replaced
  * where it is (to move it, uninstall it first).
  *
- *   sniplite_win_setup_amd64.exe            window: the folder, and two checkboxes: start with
+ *   sniplite-trans_win_setup_amd64.exe            window: the folder, and two checkboxes: start with
  *                                           Windows, and the text recognition module (off unless
- *                                           ticked: sniplite then downloads it, in its preferences)
- *   sniplite_win_setup_amd64.exe /S         silent; a fresh install turns start with Windows on
- *   sniplite_win_setup_amd64.exe /update    silent, keeps the current choice
- *   ... "/D=C:\some folder\sniplite"        into that folder (a whole path; not a drive by itself)
+ *                                           ticked: sniplite-trans then downloads it, in its preferences)
+ *   sniplite-trans_win_setup_amd64.exe /S         silent; a fresh install turns start with Windows on
+ *   sniplite-trans_win_setup_amd64.exe /update    silent, keeps the current choice
+ *   ... "/D=C:\some folder\sniplite-trans"        into that folder (a whole path; not a drive by itself)
  * Exit code 0 = installed, 1 = failed or cancelled.
  *
- * The window speaks the language sniplite is set to (an installed sniplite.ini),
+ * The window speaks the language sniplite-trans is set to (an installed sniplite-trans.ini),
  * else the language of Windows. */
 #include "common.h"
 #include "install.h"
@@ -91,13 +91,13 @@ static bool set_dir(const WCHAR *dir)
         return false;
     while (n > 0 && full[n - 1] == L'\\')
         full[--n] = 0;
-    if (!join(I.exe, full, L"sniplite.exe") || !join(I.uninstaller, full, UNINSTALL_EXE))
+    if (!join(I.exe, full, L"sniplite-trans.exe") || !join(I.uninstaller, full, UNINSTALL_EXE))
         return false;
     lstrcpyW(I.dir, full);
     return true;
 }
 
-/* Where sniplite is installed: the folder its Start menu shortcut points into, if the
+/* Where sniplite-trans is installed: the folder its Start menu shortcut points into, if the
  * program is still there. The shortcut is read as it is, nothing is searched for. */
 static bool installed_dir(WCHAR *dir)
 {
@@ -115,7 +115,7 @@ static bool installed_dir(WCHAR *dir)
         IShellLinkW_Release(sl);
     }
     WCHAR *name = wcsrchr(exe, L'\\');
-    if (!name || lstrcmpiW(name + 1, L"sniplite.exe") || !exists(exe))
+    if (!name || lstrcmpiW(name + 1, L"sniplite-trans.exe") || !exists(exe))
         return false;
     *name = 0;
     lstrcpyW(dir, exe);
@@ -123,7 +123,7 @@ static bool installed_dir(WCHAR *dir)
 }
 
 /* The folder picker of Windows. The program gets a folder of its own in what was picked,
- * unless a folder named sniplite was picked. */
+ * unless a folder named sniplite-trans was picked. */
 static bool browse(HWND owner)
 {
     IFileOpenDialog *d = NULL;
@@ -144,8 +144,8 @@ static bool browse(HWND owner)
                 while (n > 0 && dir[n - 1] == L'\\')
                     dir[--n] = 0;
                 const WCHAR *last = wcsrchr(dir, L'\\');
-                if (lstrcmpiW(last ? last + 1 : dir, L"sniplite"))
-                    lstrcatW(dir, L"\\sniplite");
+                if (lstrcmpiW(last ? last + 1 : dir, L"sniplite-trans"))
+                    lstrcatW(dir, L"\\sniplite-trans");
                 ok = set_dir(dir);
             }
             CoTaskMemFree(path);
@@ -159,7 +159,7 @@ static bool browse(HWND owner)
 /* Close the background process (and its pins). Helper processes started from the
  * installed exe (preferences, save dialog) may keep running: their exe is moved aside.
  * One that runs as administrator never gets WM_CLOSE from here, but takes the commands
- * of sniplite.com: left running, it would go on as the old version until a restart. */
+ * of sniplite-trans.com: left running, it would go on as the old version until a restart. */
 static bool stop_running(void)
 {
     HWND d = FindWindowW(DAEMON_CLASS, NULL);
@@ -194,7 +194,7 @@ static bool stop_running(void)
 static const struct {
     int id;
     const WCHAR *name;
-} kFiles[] = {{IDR_APP_EXE, L"sniplite.exe"}, {IDR_APP_COM, L"sniplite.com"}, {IDR_UNINSTALL_EXE, UNINSTALL_EXE}};
+} kFiles[] = {{IDR_APP_EXE, L"sniplite-trans.exe"}, {IDR_APP_COM, L"sniplite-trans.com"}, {IDR_UNINSTALL_EXE, UNINSTALL_EXE}};
 static bool paths(int i, WCHAR *path, WCHAR *tmp, WCHAR *old)
 {
     if (!join(path, I.dir, kFiles[i].name) || lstrlenW(path) + COUNTOF(L".rollback") > MAX_PATH)
@@ -305,7 +305,7 @@ static bool register_uninstaller(const WCHAR *instance)
          set_string(key, L"Publisher", L"MrTangLuyao") &&
          RegSetValueExW(key, L"NoModify", 0, REG_DWORD, (BYTE *)&one, sizeof one) == ERROR_SUCCESS &&
          RegSetValueExW(key, L"NoRepair", 0, REG_DWORD, (BYTE *)&one, sizeof one) == ERROR_SUCCESS &&
-         set_string(key, L"DisplayName", L"sniplite");
+         set_string(key, L"DisplayName", L"sniplite-trans");
     RegCloseKey(key);
     if (!ok && disposition == REG_CREATED_NEW_KEY)
         RegDeleteKeyExW(HKEY_CURRENT_USER, SNIPLITE_INSTALL_KEY, KEY_WOW64_64KEY, 0);
@@ -488,7 +488,7 @@ static bool install_locked(int autostart, bool ocr)
     if (FAILED(CoCreateGuid(&next)) || !StringFromGUID2(&next, I.instance, COUNTOF(I.instance)))
         return false;
     for (int i = 0; i < COUNTOF(kFiles); i++)
-        if (!write_new(i)) { /* e.g. disk full: sniplite keeps running untouched */
+        if (!write_new(i)) { /* e.g. disk full: sniplite-trans keeps running untouched */
             delete_new();
             return false;
         }
@@ -527,8 +527,8 @@ static bool install_locked(int autostart, bool ocr)
     if (committed && !install_links(&links, autostart))
         I.warnings |= WARN_LINKS;
     discard_links(&links);
-    /* Start sniplite again: the new version, or the old one if the swap failed.
-     * Break away from a terminal's job (`sniplite update --install`) like the CLI does. */
+    /* Start sniplite-trans again: the new version, or the old one if the swap failed.
+     * Break away from a terminal's job (`sniplite-trans update --install`) like the CLI does. */
     if (committed || exists(I.exe)) {
         WCHAR cmd[MAX_PATH + 40];
         wsprintfW(cmd, L"\"%s\" start", I.exe);
@@ -553,7 +553,7 @@ static bool install_locked(int autostart, bool ocr)
     return committed;
 }
 
-/* autostart: 1 on, 0 off, -1 leave as it is. ocr: have sniplite download its text
+/* autostart: 1 on, 0 off, -1 leave as it is. ocr: have sniplite-trans download its text
  * recognition module (its preferences open on that page and begin). */
 static bool install(int autostart, bool ocr)
 {
@@ -570,24 +570,24 @@ static void warn_install(HWND owner)
     if (!I.warnings)
         return;
     static const WCHAR *const links[LG_COUNT] = {
-        L"sniplite 已安装，但部分快捷方式无法更新。",
-        L"sniplite 已安裝，但部分捷徑無法更新。",
-        L"sniplite was installed, but some shortcuts could not be updated.",
-        L"sniplite はインストールされましたが、一部のショートカットを更新できませんでした。",
-        L"sniplite를 설치했지만 일부 바로 가기를 업데이트하지 못했습니다.",
-        L"sniplite a été installé, mais certains raccourcis n’ont pas pu être mis à jour.",
-        L"sniplite wurde installiert, aber einige Verknüpfungen konnten nicht aktualisiert werden.",
-        L"sniplite se instaló, pero no se pudieron actualizar algunos accesos directos.",
+        L"sniplite-trans 已安装，但部分快捷方式无法更新。",
+        L"sniplite-trans 已安裝，但部分捷徑無法更新。",
+        L"sniplite-trans was installed, but some shortcuts could not be updated.",
+        L"sniplite-trans はインストールされましたが、一部のショートカットを更新できませんでした。",
+        L"sniplite-trans를 설치했지만 일부 바로 가기를 업데이트하지 못했습니다.",
+        L"sniplite-trans a été installé, mais certains raccourcis n’ont pas pu être mis à jour.",
+        L"sniplite-trans wurde installiert, aber einige Verknüpfungen konnten nicht aktualisiert werden.",
+        L"sniplite-trans se instaló, pero no se pudieron actualizar algunos accesos directos.",
     };
     static const WCHAR *const start[LG_COUNT] = {
-        L"请从安装目录手动启动 sniplite。",
-        L"請從安裝目錄手動啟動 sniplite。",
-        L"Start sniplite manually from the installation folder.",
-        L"インストール先のフォルダーから sniplite を手動で起動してください。",
-        L"설치 폴더에서 sniplite를 직접 실행하세요.",
-        L"Lancez sniplite manuellement depuis le dossier d’installation.",
-        L"Starten Sie sniplite manuell aus dem Installationsordner.",
-        L"Inicia sniplite manualmente desde la carpeta de instalación.",
+        L"请从安装目录手动启动 sniplite-trans。",
+        L"請從安裝目錄手動啟動 sniplite-trans。",
+        L"Start sniplite-trans manually from the installation folder.",
+        L"インストール先のフォルダーから sniplite-trans を手動で起動してください。",
+        L"설치 폴더에서 sniplite-trans를 직접 실행하세요.",
+        L"Lancez sniplite-trans manuellement depuis le dossier d’installation.",
+        L"Starten Sie sniplite-trans manuell aus dem Installationsordner.",
+        L"Inicia sniplite-trans manualmente desde la carpeta de instalación.",
     };
     int lang = lang_choice();
     if (lang == LG_AUTO)
@@ -644,7 +644,7 @@ static INT_PTR CALLBACK dlg_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
         lf.lfHeight = lf.lfHeight * 4 / 3;
         I.title_font = CreateFontIndirectW(&lf);
         SendDlgItemMessageW(h, IDC_S_TITLE, WM_SETFONT, (WPARAM)I.title_font, TRUE);
-        SetDlgItemTextW(h, IDC_S_TITLE, L"sniplite " SNIPLITE_VERSION);
+        SetDlgItemTextW(h, IDC_S_TITLE, L"sniplite-trans " SNIPLITE_VERSION);
         SetWindowTextW(h, T(S_CAPTION));
         SetDlgItemTextW(h, IDC_S_SUB, T(S_SUB));
         SetDlgItemTextW(h, IDC_S_AUTOSTART, T(S_AUTOSTART));
@@ -676,7 +676,7 @@ static INT_PTR CALLBACK dlg_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
             if (ok) {
                 I.done = true;
                 WCHAR ini[MAX_PATH]; /* own settings may use other keys */
-                bool own = join(ini, I.dir, L"sniplite.ini");
+                bool own = join(ini, I.dir, L"sniplite-trans.ini");
                 if (own) {
                     ini_resolve(ini, COUNTOF(ini));
                     own = exists(ini);
@@ -741,7 +741,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmdline, int show)
         if (!ExpandEnvironmentStringsW(INSTALL_DIR, dir, MAX_PATH) || dir[0] == L'%' || !set_dir(dir))
             return 1;
     }
-    if (join(ini, I.dir, L"sniplite.ini"))
+    if (join(ini, I.dir, L"sniplite-trans.ini"))
         ini_resolve(ini, COUNTOF(ini));
     else
         ini[0] = 0;

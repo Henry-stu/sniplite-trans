@@ -23,8 +23,8 @@ $AppName = 'sniplite-trans'          # 目录名 = 产品名，改这里即可�
 $ver = (Select-String -Path 'src\common.h' -Pattern '#define\s+SNIPLITE_VERSION\s+L?"([^"]+)"').Matches[0].Groups[1].Value
 if (-not $ver) { throw 'src\common.h 里找不到 SNIPLITE_VERSION' }
 
-$exe = 'build\sniplite.exe'
-if (-not (Test-Path $exe)) { throw 'build\sniplite.exe 不存在：先运行 build.bat' }
+$exe = 'build\sniplite-trans.exe'
+if (-not (Test-Path $exe)) { throw 'build\sniplite-trans.exe 不存在：先运行 build.bat' }
 
 $dist = Join-Path $root 'dist'
 $stage = Join-Path $dist $AppName

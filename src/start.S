@@ -1,8 +1,8 @@
 /* Process entry point (link with -e start). There is no C runtime: the loader
  * jumps here, the program's main function runs, and its result is the process
  * exit code.
- *   default:    wWinMain(module, NULL, NULL, SW_SHOWDEFAULT)   (sniplite.exe, setup)
- *   -DCONSOLE:  console_forward() (sniplite.com) */
+ *   default:    wWinMain(module, NULL, NULL, SW_SHOWDEFAULT)   (sniplite-trans.exe, setup)
+ *   -DCONSOLE:  console_forward() (sniplite-trans.com) */
 #include "asm.inc"
 
 #ifndef CONSOLE

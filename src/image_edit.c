@@ -279,7 +279,7 @@ void image_edit_done(int action, Img *visible)
         }
         bool saved = named && capture_saved(path, out.px, out.w, out.w, out.h);
         if (named && !saved)
-            MessageBoxW(NULL, T(OV_SAVE_FAILED), L"sniplite", MB_OK | MB_ICONWARNING | MB_TOPMOST);
+            MessageBoxW(NULL, T(OV_SAVE_FAILED), L"sniplite-trans", MB_OK | MB_ICONWARNING | MB_TOPMOST);
         if (!saved || !pin || !pin_replace_image(pin, &out))
             img_destroy(&out);
         if (ov_active() && session == *(DWORD *)(O + OV_SESSION)) {
@@ -417,14 +417,14 @@ static HWND ensure_bar_hwnd(int idx, HWND owner)
         wc.style = CS_DBLCLKS;
         wc.lpfnWndProc = bar_proc;
         wc.hInstance = inst;
-        wc.lpszClassName = L"sniplite.imgbar";
+        wc.lpszClassName = L"sniplite-trans.imgbar";
         if (!RegisterClassW(&wc))
             return NULL;
         class_ok = true;
     }
     DWORD ex = (image_edit_topmost ? WS_EX_TOPMOST : 0) | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE |
                (idx == 2 ? WS_EX_TRANSPARENT : 0);
-    HWND hw = CreateWindowExW(ex, L"sniplite.imgbar", L"", WS_POPUP, 0, 0, 1, 1, owner, NULL, inst, NULL);
+    HWND hw = CreateWindowExW(ex, L"sniplite-trans.imgbar", L"", WS_POPUP, 0, 0, 1, 1, owner, NULL, inst, NULL);
     if (!hw)
         return NULL;
     SetWindowLongPtrW(hw, GWLP_USERDATA, (LONG_PTR)idx);

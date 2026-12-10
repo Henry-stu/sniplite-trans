@@ -31,9 +31,9 @@ static bool wait_end(HANDLE p)
     return ended;
 }
 
-/* Close a sniplite window (and with it its process) and wait for the process to end,
+/* Close a sniplite-trans window (and with it its process) and wait for the process to end,
  * so its exe is no longer in use. One that runs as administrator never gets WM_CLOSE
- * from here: its background process is sent the `quit` command of sniplite.com instead,
+ * from here: its background process is sent the `quit` command of sniplite-trans.com instead,
  * which it lets in, and closes its helper windows itself. Such a helper's process is
  * returned, to be waited for after that. */
 static HANDLE close_wait(HWND w, const WCHAR *exe, bool daemon, bool *closed)
@@ -84,8 +84,8 @@ static bool prepare_files(const WCHAR *dir, const WCHAR *exe)
         return false;
 
     bool ok = true;
-    WIN32_FIND_DATAW fd; /* sniplite.exe.old, sniplite.com.old, sniplite.exe.<n>.old */
-    HANDLE fh = join(q, dir, L"sniplite*.old") ? FindFirstFileW(q, &fd) : INVALID_HANDLE_VALUE;
+    WIN32_FIND_DATAW fd; /* sniplite-trans.exe.old, sniplite-trans.com.old, sniplite-trans.exe.<n>.old */
+    HANDLE fh = join(q, dir, L"sniplite-trans*.old") ? FindFirstFileW(q, &fd) : INVALID_HANDLE_VALUE;
     if (fh != INVALID_HANDLE_VALUE) {
         do
             if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && old_install_image(fd.cFileName))
@@ -111,7 +111,7 @@ static bool registered_image(WCHAR *exe, WCHAR *dir)
         return false;
     lstrcpyW(dir, exe);
     WCHAR *name = wcsrchr(dir, L'\\');
-    if (!name || lstrcmpiW(name + 1, L"sniplite.exe"))
+    if (!name || lstrcmpiW(name + 1, L"sniplite-trans.exe"))
         return false;
     *name = 0;
     int n = lstrlenW(location);

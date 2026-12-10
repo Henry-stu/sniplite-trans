@@ -9,9 +9,9 @@ int console_forward(void)
     if (!n || n >= COUNTOF(exe))
         return EXIT_FAIL;
     WCHAR *name = wcsrchr(exe, L'\\');
-    if (!name || name - exe + COUNTOF(L"\\sniplite.exe") > COUNTOF(exe))
+    if (!name || name - exe + COUNTOF(L"\\sniplite-trans.exe") > COUNTOF(exe))
         return EXIT_FAIL;
-    lstrcpyW(name + 1, L"sniplite.exe");
+    lstrcpyW(name + 1, L"sniplite-trans.exe");
 
     /* Keep the raw argument tail, including empty strings and quoted paths. */
     const WCHAR *tail = GetCommandLineW();
@@ -21,7 +21,7 @@ int console_forward(void)
     for (; *tail && (quoted || (*tail != L' ' && *tail != L'\t')); tail++)
         if (*tail == L'"')
             quoted = !quoted;
-    static const WCHAR prefix[] = L"sniplite --cli";
+    static const WCHAR prefix[] = L"sniplite-trans --cli";
     SIZE_T chars = COUNTOF(prefix) + (SIZE_T)lstrlenW(tail);
     WCHAR *cmd = HeapAlloc(GetProcessHeap(), 0, chars * sizeof *cmd);
     if (!cmd)
@@ -57,7 +57,7 @@ int console_forward(void)
     HeapFree(GetProcessHeap(), 0, cmd);
     if (!ok) {
         char msg[96];
-        int len = wsprintfA(msg, "Cannot launch sniplite.exe (Windows error %lu).\r\n", error);
+        int len = wsprintfA(msg, "Cannot launch sniplite-trans.exe (Windows error %lu).\r\n", error);
         DWORD written;
         WriteFile(GetStdHandle(STD_ERROR_HANDLE), msg, (DWORD)len, &written, NULL);
         return EXIT_FAIL;

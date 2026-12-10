@@ -1,4 +1,4 @@
-/* sniplite - lightweight screenshot tool. Shared declarations. */
+/* sniplite-trans - lightweight screenshot tool. Shared declarations. */
 #pragma once
 
 #ifndef UNICODE
@@ -34,10 +34,10 @@
 #endif
 
 #ifndef DAEMON_CLASS
-#define DAEMON_CLASS L"sniplite.daemon"
+#define DAEMON_CLASS L"sniplite-trans.daemon"
 #endif
 #ifndef DAEMON_MUTEX
-#define DAEMON_MUTEX L"Local\\sniplite.daemon"
+#define DAEMON_MUTEX L"Local\\sniplite-trans.daemon"
 #endif
 
 /* IPC over WM_COPYDATA. Request payload: cwd, then argv, separated by IPC_SEP. */
@@ -115,7 +115,7 @@ void str_free(Str *s);
 /* ---- ipc.c (client side of the background process) ----------------------------- */
 HWND ipc_find(void);
 HWND ipc_find_dialog(const WCHAR *mark); /* the open dialog carrying that mark (settings.h), or NULL */
-bool ipc_close(HWND w);                  /* tells a sniplite window to close, with what is in front; false: it cannot be told */
+bool ipc_close(HWND w);                  /* tells a sniplite-trans window to close, with what is in front; false: it cannot be told */
 /* Run a command in the daemon. Returns its exit code, -1 if it could not be reached, -2 if it quit before an
  * answer that was pending (`capture --wait`) came. */
 int ipc_call(HWND daemon, int argc, WCHAR **argv, Str *reply);

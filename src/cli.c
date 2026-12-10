@@ -80,7 +80,7 @@ static HWND spawn_daemon(int argc, WCHAR **argv, bool is_start, bool once)
     return d;
 }
 
-/* `sniplite update [--install] [--json]`: runs here, no background process needed. */
+/* `sniplite-trans update [--install] [--json]`: runs here, no background process needed. */
 static int cmd_update(int ac, WCHAR **av, bool json)
 {
     bool install = false;

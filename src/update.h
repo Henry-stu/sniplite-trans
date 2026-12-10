@@ -9,7 +9,7 @@
 #define UPDATE_HOST L"github.com"
 /* The installer: as build.bat makes it, and under this very name in every release.
  * Installed copies ask for it by name when they update, so it must not be renamed. */
-#define SETUP_FILE L"sniplite_win_setup_amd64.exe"
+#define SETUP_FILE L"sniplite-trans_win_setup_amd64.exe"
 /* This fork is portable only and publishes no installer. The check would offer the
  * upstream releases, and installing one replaces this build with a version that has
  * no translation, so it stays out. UPDATE_REPO is still what ocr_get.c fetches the
@@ -59,5 +59,5 @@ bool http_post(const WCHAR *url, const WCHAR *headers, const void *body, DWORD l
  * "<setup>" /update "/D=<this program's folder>" */
 void update_setup_cmd(Str *cmd, const WCHAR *setup);
 
-/* `sniplite.exe --update-check`: if a newer release exists, tell the background process. */
+/* `sniplite-trans.exe --update-check`: if a newer release exists, tell the background process. */
 int update_check_main(void);

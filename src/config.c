@@ -1,4 +1,4 @@
-/* Settings file and hotkey names. Without sniplite.ini everything uses the defaults. */
+/* Settings file and hotkey names. Without sniplite-trans.ini everything uses the defaults. */
 #include "config.h"
 #include "ai.h"
 #include "ini.h"
@@ -160,7 +160,7 @@ static const WCHAR *kHkKeys[HK_COUNT] = {NULL,           L"hotkey",        L"cop
 static const WCHAR *kThemes[] = {L"auto", L"light", L"dark"}; /* by THEME_* */
 static const WCHAR *kDetects[] = {L"controls", L"windows", L"elements"}; /* by DETECT_* */
 /* the file names: two or more of y M d H m s in a row stand for that part of the time */
-static const WCHAR *kNames[NAME_COUNT] = {L"sniplite_yyyy-MM-dd_HH-mm-ss",   L"sniplite_yyyyMMdd_HHmmss",
+static const WCHAR *kNames[NAME_COUNT] = {L"sniplite-trans_yyyy-MM-dd_HH-mm-ss",   L"sniplite-trans_yyyyMMdd_HHmmss",
                                           L"Screenshot_yyyy-MM-dd_HH-mm-ss", L"Screenshot_yyyyMMdd_HHmmss",
                                           L"yyyy-MM-dd_HH-mm-ss",            L"yyyyMMdd_HHmmss",
                                           L"yyyyMMddHHmmss"};

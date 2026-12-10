@@ -2,17 +2,17 @@
 #pragma once
 #include "lang.h"
 
-#define UNINSTALL_EXE L"sniplite-uninstall.exe"
+#define UNINSTALL_EXE L"sniplite-trans-uninstall.exe"
 #define SNIPLITE_INSTALL_KEY L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\SnipLite"
 
-#define INSTALL_DIR L"%LOCALAPPDATA%\\Programs\\sniplite" /* unless another folder is chosen */
-#define MENU_FOLDER L"sniplite"                  /* under the user's Start menu Programs */
-#define MENU_APP_LNK L"sniplite.lnk"
-#define STARTUP_LNK L"sniplite.lnk"              /* under the user's Startup folder (same as the preferences) */
-#define SETUP_TXN L"sniplite.setup-txn"
+#define INSTALL_DIR L"%LOCALAPPDATA%\\Programs\\sniplite-trans" /* unless another folder is chosen */
+#define MENU_FOLDER L"sniplite-trans"                  /* under the user's Start menu Programs */
+#define MENU_APP_LNK L"sniplite-trans.lnk"
+#define STARTUP_LNK L"sniplite-trans.lnk"              /* under the user's Startup folder (same as the preferences) */
+#define SETUP_TXN L"sniplite-trans.setup-txn"
 
 #ifndef INSTALL_MUTEX
-#define INSTALL_MUTEX L"Local\\sniplite.install-files"
+#define INSTALL_MUTEX L"Local\\sniplite-trans.install-files"
 #endif
 static inline HANDLE install_lock(void)
 {
@@ -35,7 +35,7 @@ static inline void install_unlock(HANDLE mutex)
 /* Original and numbered installer backups. Other .old files belong to the user. */
 static inline bool old_install_image(const WCHAR *name)
 {
-    const WCHAR *const owned[] = {L"sniplite.exe", L"sniplite.com", UNINSTALL_EXE};
+    const WCHAR *const owned[] = {L"sniplite-trans.exe", L"sniplite-trans.com", UNINSTALL_EXE};
     const WCHAR *suffix = NULL;
     for (int i = 0; i < COUNTOF(owned); ++i) {
         WCHAR prefix[COUNTOF(UNINSTALL_EXE)];
@@ -57,7 +57,7 @@ static inline bool old_install_image(const WCHAR *name)
 }
 
 /* The uninstaller's shortcut in MENU_FOLDER is named in the installer's language
- * ("Uninstall sniplite.lnk", "卸载 sniplite.lnk"). The installer writes the one of its
+ * ("Uninstall sniplite-trans.lnk", "卸载 sniplite-trans.lnk"). The installer writes the one of its
  * language and removes the others; the uninstaller removes them all. */
 #define UNINSTALL_LNK_MAX 64
 static inline void uninstall_lnk(int lang, WCHAR *out)
@@ -66,5 +66,5 @@ static inline void uninstall_lnk(int lang, WCHAR *out)
     lstrcatW(out, L".lnk");
 }
 
-int uninstall_main(bool silent); /* `sniplite.exe --uninstall [/S]` */
+int uninstall_main(bool silent); /* `sniplite-trans.exe --uninstall [/S]` */
 int uninstall_prepare(const WCHAR *caller);
