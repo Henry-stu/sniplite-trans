@@ -2529,7 +2529,7 @@ void picker_readout(unsigned rgb, WCHAR *first, WCHAR *second)
 /* Geometry, rendering and hit testing consume the same visible order. */
 static const signed char bar_order[] = {
     T_RECT, T_LINE, T_PEN, T_MOSAIC, T_TEXT, T_NUMBER, T_SPOT,
-    -1, B_UNDO, B_REDO, -1, B_LONG, B_TRANS, B_OCR, B_OCRCOPY, B_PIN, B_SAVE, B_CLOSE, B_OK
+    -1, B_UNDO, B_REDO, -1, B_LONG, B_TRANS, B_OCR, B_PIN, B_SAVE, B_OK
 };
 _Static_assert(COUNTOF(bar_order) == TB_ITEMS, "toolbar capacity");
 signed char capture_order[TB_ITEMS];
