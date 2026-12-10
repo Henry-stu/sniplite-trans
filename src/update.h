@@ -43,6 +43,13 @@ bool update_launch(const WCHAR *setup, PROCESS_INFORMATION *process);
 bool http_fetch(const WCHAR *host, const WCHAR *path, const WCHAR *headers, DWORD *status,
                 bool (*sink)(const void *data, DWORD n, void *ctx), void *ctx);
 
+/* POST an absolute URL (http or https, host, optional port, path), no redirects. body:
+ * len bytes, sent as they are. The body of the answer goes to sink piece by piece, also
+ * when the status is not 200: an error carries its reason in it. *status is set before
+ * the first piece. True when the whole body went through. Blocking. */
+bool http_post(const WCHAR *url, const WCHAR *headers, const void *body, DWORD len, DWORD *status,
+               bool (*sink)(const void *data, DWORD n, void *ctx), void *ctx);
+
 /* The command that has the downloaded installer replace this copy, where it is:
  * "<setup>" /update "/D=<this program's folder>" */
 void update_setup_cmd(Str *cmd, const WCHAR *setup);

@@ -1296,6 +1296,10 @@ static int cmd_run(int argc, WCHAR **argv, const WCHAR *cwd, HWND reply, Str *ou
         long_cancel();
         return EXIT_OK;
     }
+    if (arg_eq(c, L"_trans")) { /* from the helper: the lines of the picture, with their translations */
+        ocr_translated(argc > 1 ? argv[1] : NULL);
+        return EXIT_OK;
+    }
     /* sniplite was started while it runs (_again), or `settings`; `settings update`, `settings ocr`,
      * `settings about`: on that tab */
     if (arg_eq(c, L"_again") || arg_eq(c, L"settings")) {
@@ -3055,6 +3059,7 @@ int overlay_more(void)
         if (ocr_there) {
             capture_menu_item(menu, B_OCR, S_TIP_OCR, 0);
             capture_menu_item(menu, B_OCRCOPY, S_TIP_OCRCOPY, 0);
+            capture_menu_item(menu, B_TRANS, S_TIP_TRANS, 0);
         }
         if (!image_editing) {
             capture_menu_item(menu, B_LONG, S_TIP_LONG, 0);

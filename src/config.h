@@ -8,6 +8,9 @@ enum { REC_FORMAT_MP4, REC_FORMAT_WMV, REC_FORMAT_GIF, REC_FORMAT_COUNT };
 enum { REC_AUD_OFF = 0, REC_AUD_SYS = 1, REC_AUD_MIC = 2, REC_AUD_BOTH = REC_AUD_SYS | REC_AUD_MIC, REC_AUD_COUNT };
 enum { REC_QUALITY_AUTO, REC_QUALITY_SMALL, REC_QUALITY_HIGH, REC_QUALITY_CUSTOM, REC_QUALITY_COUNT };
 enum { REC_MIN_KBPS = 500, REC_MAX_KBPS = 100000 };
+/* The translation service: an address, a model and a key. The key is kept as hex of what
+ * DPAPI made of it, which is longer than the key itself. */
+enum { AI_URL_CAP = 192, AI_MODEL_CAP = 64, AI_KEY_CAP = 200, AI_KEY_HEX = 1152 };
 typedef struct {
     int fps, quality, kbps;
 } RecOptions;
@@ -74,6 +77,9 @@ typedef struct {
     WCHAR last_dir[MAX_PATH];         /* the folder of the file last saved through the save dialog */
     WCHAR block_apps[256];            /* no hotkeys while a program of these is in front: file names, | between them */
     uint32_t palette[8];                  /* annotation swatches, in toolbar order (0xRRGGBB) */
+    WCHAR ai_url[AI_URL_CAP];             /* translation service, OpenAI-compatible; "" = not set up */
+    WCHAR ai_model[AI_MODEL_CAP];
+    WCHAR ai_key[AI_KEY_HEX];             /* its key, encrypted by DPAPI (ai_key_seal), as hex: never the key itself */
 } Config;
 
 void config_defaults(Config *c);             /* Snipaste-compatible: F1 / F3 / Shift+F3; Shift+F1 quick; for text F4 / Shift+F4 */

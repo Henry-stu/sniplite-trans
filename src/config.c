@@ -325,6 +325,9 @@ static const ConfigKey kSettings[] = {
     DIR(rec_dir),
     DIR(rec_previous),
     DIR(last_dir),
+    DIR(ai_url),
+    DIR(ai_model),
+    DIR(ai_key),
     FLAG(rotate),
     FLAG(remember_tools),
 };
