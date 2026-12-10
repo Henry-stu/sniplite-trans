@@ -370,6 +370,12 @@ void ocr_translate(void)
         return;
     if (!module_there())
         return;
+    if (!ai_configured()) {  /* nothing to send to: offer the Preferences page */
+        if (MessageBoxW(*(HWND *)(O + OV_HWND), T(AI_SETUP_ASK), L"sniplite",
+                        MB_YESNO | MB_ICONINFORMATION) == IDYES)
+            settings_open(L"ai");
+        return;
+    }
     RECT at;
     Pic pic = selection(&at);
     TRN.sel = *OV_RC(OV_SEL);

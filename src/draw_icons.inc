@@ -329,20 +329,45 @@
         .byte 0, 0, 0, 0
 /* translate: a letter A, and an arrow that takes it somewhere else */
 .Lic_trans:
+        .byte 1, 10, 0, 0
+        .long 0x40415810, 0x40D7DF3B
+        .long 0x407A7EFA, 0x40A90E56
+        .long 0x40A374BC, 0x4081BA5E
+        .long 0x40D16873, 0x40479DB2
+        .long 0x41026E98, 0x4021999A
+        .long 0x411D9DB2, 0x40134396
+        .long 0x4138E979, 0x401D6042
+        .long 0x4152F9DB, 0x403F5C29
+        .long 0x416A872B, 0x40779DB2
+        .long 0x417E624E, 0x40A1A1CB
+        .byte 1, 10, 0, 0
+        .long 0x4187D4FE, 0x41541062
+        .long 0x4180B021, 0x416B78D5
+        .long 0x416E45A2, 0x417F22D1
+        .long 0x41574BC7, 0x41870C4A
+        .long 0x413D9168, 0x418BCCCD
+        .long 0x4122624E, 0x418D978D
+        .long 0x41071687, 0x418C53F8
+        .long 0x40DA0C4A, 0x4188147B
+        .long 0x40AAF1AA, 0x41810C4A
+        .long 0x40833B64, 0x416F2F1B
         .byte 1, 3, 0, 0
-        .long 0x40A00000, 0x41700000
-        .long 0x41000000, 0x40A00000
-        .long 0x41300000, 0x41700000
-        .byte 1, 2, 0, 0
-        .long 0x40C80000, 0x41340000
-        .long 0x411C0000, 0x41340000
-        .byte 1, 2, 0, 0
-        .long 0x41500000, 0x41200000
-        .long 0x418C0000, 0x41200000
+        .long 0x4183999A, 0x4092D0E5
+        .long 0x41859DB2, 0x40C04189
+        .long 0x41758D50, 0x40B06A7F
         .byte 1, 3, 0, 0
-        .long 0x41780000, 0x41000000
-        .long 0x418C0000, 0x41200000
-        .long 0x41780000, 0x41400000
+        .long 0x40633333, 0x4176978D
+        .long 0x4053126F, 0x415FDF3B
+        .long 0x4094E560, 0x4167CAC1
+        .byte 1, 2, 0, 0
+        .long 0x40E33333, 0x41500000
+        .long 0x41200000, 0x40E00000
+        .byte 1, 2, 0, 0
+        .long 0x41200000, 0x40E00000
+        .long 0x414E6666, 0x41500000
+        .byte 1, 2, 0, 0
+        .long 0x41016042, 0x412F5C29
+        .long 0x413E9FBE, 0x412F5C29
         .byte 0, 0, 0, 0
 /* the mosaic icon's grid lines, (float)(3 + 3.5 * i) */
 .Lic_mosaic_grid: .long 0x40400000, 0x40D00000, 0x41200000, 0x41580000, 0x41880000

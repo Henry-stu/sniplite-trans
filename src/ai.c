@@ -113,6 +113,15 @@ static int from_hex(const WCHAR *s, BYTE *b, int cap)
     return n;
 }
 
+/* Whether a translation could even be attempted: address, model and key all set. */
+bool ai_configured(void)
+{
+    Config c;
+    if (!config_load(&c))
+        return false;
+    return c.ai_url[0] && c.ai_model[0] && c.ai_key[0];
+}
+
 bool ai_key_seal(const WCHAR *plain, WCHAR *hex, int cap)
 {
     hex[0] = 0;

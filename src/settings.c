@@ -130,7 +130,7 @@ static bool startup_link(WCHAR *path)
     return true;
 }
 
-static bool autostart_set(bool on)
+bool autostart_set(bool on)
 {
     WCHAR link[MAX_PATH + 20];
     if (!startup_link(link))
@@ -160,7 +160,7 @@ static bool autostart_set(bool on)
     return ok;
 }
 
-static bool autostart_on(void)
+bool autostart_on(void)
 {
     WCHAR link[MAX_PATH + 20];
     return startup_link(link) && GetFileAttributesW(link) != INVALID_FILE_ATTRIBUTES;
@@ -1971,6 +1971,7 @@ int settings_main(HINSTANCE inst, const WCHAR *page)
                    : arg_eq(page, L"capture")           ? PG_CAPTURE
                    : arg_eq(page, L"hotkeys")           ? PG_HOTKEYS
                    : arg_eq(page, L"picker")            ? PG_PICKER
+                   : arg_eq(page, L"ai")                ? PG_AI
                    : arg_eq(page, L"pin")               ? PG_PIN
                                                         : PG_GENERAL;
     HWND open = ipc_find_dialog(SETTINGS_MARK);

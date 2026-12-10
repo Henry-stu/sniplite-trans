@@ -21,6 +21,7 @@ enum {
 
 /* A key as sniplite.ini holds it: hex of the encrypted blob. "" forgets the key. False
  * when the system will not encrypt it, or the buffer is too small. */
+bool ai_configured(void); /* address, model and key are all set */
 bool ai_key_seal(const WCHAR *plain, WCHAR *hex, int cap);
 bool ai_key_open(const WCHAR *hex, WCHAR *plain, int cap);
 

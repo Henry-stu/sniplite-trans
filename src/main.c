@@ -1296,7 +1296,7 @@ static int cmd_run(int argc, WCHAR **argv, const WCHAR *cwd, HWND reply, Str *ou
      * `settings about`: on that tab */
     if (arg_eq(c, L"_again") || arg_eq(c, L"settings")) {
         static const WCHAR *pages[] = {L"general", L"capture", L"hotkeys", L"advanced", L"update",
-                                       L"ocr",     L"about",    L"pin",      L"picker"};
+                                       L"ocr",     L"about",    L"pin",      L"picker", L"ai"};
         const WCHAR *page = NULL;
         for (int i = 0; argc > 1 && i < COUNTOF(pages); i++)
             if (arg_eq(argv[1], pages[i]))
@@ -3232,7 +3232,12 @@ static int daemon_main(HINSTANCE inst, int argc, WCHAR **argv, bool from_cli, in
             memset(&so, 0, sizeof so);
     }
     Config c;
+    WCHAR ini[MAX_PATH];
+    config_path(ini, COUNTOF(ini));
+    bool fresh = GetFileAttributesW(ini) == INVALID_FILE_ATTRIBUTES;
     config_load(&c);
+    if (fresh && !SNIPLITE_PORTABLE)
+        autostart_set(true); /* a newly downloaded copy starts with Windows */
     ov_palette_load(c.palette);
     for (int id = 1; id < HK_COUNT; id++)
         if (so.set[id]) {

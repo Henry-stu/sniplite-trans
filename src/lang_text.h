@@ -1054,6 +1054,19 @@ X(AI_DONE, "已翻译", "已翻譯", "Translated", "翻訳しました", "번역
 X(AI_NO_CONF, "还没设置翻译接口", "尚未設定翻譯介面", "The translation service is not set up",
   "翻訳サービスが設定されていません", "번역 서비스가 설정되지 않았습니다", "Le service de traduction n'est pas configuré",
   "Der Übersetzungsdienst ist nicht eingerichtet", "El servicio de traducción no está configurado")
+X(AI_SETUP_ASK,
+  "还没有配置翻译接口。\r\n到「首选项 › 翻译接口」填写接口地址和 API Key，现在去吗？",
+  "尚未設定翻譯介面。\r\n到「偏好設定 › 翻譯介面」填寫介面位址和 API Key，現在去嗎？",
+  "The translation service is not set up yet.\r\nFill in the address and the API key under "
+  "Preferences > Translation service. Open it now?",
+  "翻訳サービスが未設定です。\r\n「設定 › 翻訳サービス」でアドレスと API キーを入力しますか？",
+  "번역 서비스가 설정되지 않았습니다.\r\n환경설정 › 번역 서비스에서 주소와 API 키를 입력할까요?",
+  "Le service de traduction n'est pas configure.\r\nRenseignez l'adresse et la cle API dans "
+  "Preferences > Service de traduction. L'ouvrir maintenant ?",
+  "Der Uebersetzungsdienst ist noch nicht eingerichtet.\r\nAdresse und API-Schluessel unter "
+  "Einstellungen > Uebersetzungsdienst eintragen. Jetzt oeffnen?",
+  "El servicio de traduccion no esta configurado.\r\nIntroduce la direccion y la clave API en "
+  "Preferencias > Servicio de traduccion. Abrirlo ahora?")
 X(AI_NO_KEY, "还没填 API Key", "尚未填寫 API Key", "No API key yet", "API キーがありません", "API 키가 없습니다",
   "Pas encore de clé API", "Noch kein API-Schlüssel", "Aún no hay clave de API")
 X(AI_NET, "连不上翻译服务", "連不上翻譯服務", "Cannot reach the translation service",
