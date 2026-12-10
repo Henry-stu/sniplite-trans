@@ -41,18 +41,40 @@
         .long 0x41633333, 0x41233333
         .byte 0, 0, 0, 0
 .Lic_pen:
-        .byte 1, 11, 0, 0          /* the pen's outline, closed */
-        .long 0x4145B780, 0x3F857DBF
-        .long 0x416A45A2, 0x3BF9096C
-        .long 0x41802787, 0x3E418937
-        .long 0x4189C77A, 0x3F62339C
-        .long 0x419E7CEE, 0x407EC3CA
-        .long 0x419FC189, 0x40B2DFA4
-        .long 0x419B3333, 0x40E34D6A
-        .long 0x40D706F7, 0x419ED4FE
-        .long 0x3F1FB7E9, 0x419D7D8B
-        .long 0x3E45A1CB, 0x4198126F
-        .long 0x4145B780, 0x3F857DBF
+        .byte 1, 11, 0, 0
+        .long 0x3FB126E9, 0x4195D4FE
+        .long 0x3F9D4FDF, 0x4195B22D
+        .long 0x3F9DB22D, 0x41941062
+        .long 0x3FA70A3D, 0x41908B44
+        .long 0x3FBD2F1B, 0x418B4DD3
+        .long 0x400E6666, 0x41700831
+        .long 0x401E76C9, 0x41670A3D
+        .long 0x402DA1CB, 0x4161020C
+        .long 0x408B1AA0, 0x41460419
+        .long 0x415449BA, 0x405D1EB8
+        .long 0x4183F9DB, 0x40D66E98
+        .byte 1, 10, 0, 0
+        .long 0x4183F9DB, 0x40D66E98
+        .long 0x40D8F5C3, 0x41838106
+        .long 0x40C245A2, 0x41889BA6
+        .long 0x40B9C28F, 0x418A3333
+        .long 0x40B170A4, 0x418B5E35
+        .long 0x40A07AE1, 0x418D3B64
+        .long 0x4086F1AA, 0x418F9BA6
+        .long 0x40216873, 0x4193E354
+        .long 0x3FE16873, 0x41956C8B
+        .long 0x3FB126E9, 0x4195D4FE
+        .byte 1, 9, 0, 0
+        .long 0x41681893, 0x4010F5C3
+        .long 0x417B6042, 0x3FAB020C
+        .long 0x4188645A, 0x3FC08312
+        .long 0x418F1062, 0x400D3F7D
+        .long 0x41947AE1, 0x4049999A
+        .long 0x419624DD, 0x407A1CAC
+        .long 0x41952D0E, 0x4090D4FE
+        .long 0x418DD70A, 0x40AFA5E3
+        .long 0x41681893, 0x4010F5C3
+        .byte 0, 0, 0, 0
         .byte 0, 0, 0, 0
 .Lic_marker:
         .byte 1, 2, 3, 1
@@ -237,18 +259,27 @@
         .byte 0, 0, 0, 0
 /* long screenshot: a frame open at the bottom, and an arrow leaving it downwards */
 .Lic_long:
-        .byte 1, 4, 0, 0
-        .long 0x40400000, 0x41180000
-        .long 0x40400000, 0x40200000
-        .long 0x41880000, 0x40200000
-        .long 0x41880000, 0x41180000
         .byte 1, 2, 0, 0
-        .long 0x41200000, 0x40E00000
-        .long 0x41200000, 0x41840000
+        .long 0x41002D0E, 0x4086353F
+        .long 0x419322D1, 0x4086353F
+        .byte 1, 2, 0, 0
+        .long 0x41002D0E, 0x411FA1CB
+        .long 0x419322D1, 0x411FA1CB
+        .byte 1, 2, 0, 0
+        .long 0x41002D0E, 0x417B020C
+        .long 0x419322D1, 0x417B020C
+        .byte 1, 2, 0, 0
+        .long 0x4088FDF4, 0x40316873
+        .long 0x4088FDF4, 0x4189D2F2
         .byte 1, 3, 0, 0
-        .long 0x40C66666, 0x41433333
-        .long 0x41200000, 0x41880000
-        .long 0x415CCCCD, 0x41433333
+        .long 0x400C8B44, 0x40811EB8
+        .long 0x4088FDF4, 0x3F9D2F1B
+        .long 0x40CBAE14, 0x40811EB8
+        .byte 1, 3, 0, 0
+        .long 0x400C8B44, 0x417F70A4
+        .long 0x4088FDF4, 0x41962D0E
+        .long 0x40CBAE14, 0x417F70A4
+        .byte 0, 0, 0, 0
         .byte 0, 0, 0, 0
 /* to the front: an arrow up to a line at the top */
 .Lic_front:
