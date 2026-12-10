@@ -371,9 +371,6 @@ X(ST_HK_OCRCOPY, "复制文字热键", "複製文字快速鍵", "Copy text key",
 X(ST_HK_PICK,
   "取色器热键", "取色器快速鍵", "Picker key", "カラーピッカーキー", "색상 추출 단축키", "Touche pipette",
   "Farbwähler-Taste", "Atajo cuentagotas")
-X(ST_HK_RECORD,
-  "录屏热键", "螢幕錄影快速鍵", "Recording key", "録画キー", "녹화 단축키", "Touche enregistrement",
-  "Bildschirmaufnahme-Taste", "Atajo grabar")
 X(ST_RUNNING,
   "sniplite %s 正在后台运行（PID %lu）\n", "sniplite %s 正在背景執行（PID %lu）\n",
   "sniplite %s is running (PID %lu)\n", "sniplite %s 実行中（PID %lu）\n", "sniplite %s 실행 중 (PID %lu)\n",
@@ -656,13 +653,6 @@ X(C_ASK_OFF, "关闭", "關閉", "Off", "オフ", "끔", "Désactivé", "Aus", "
 X(C_SAVE_DIR,
   "默认保存位置", "預設儲存位置", "Default save location", "既定の保存先", "기본 저장 위치",
   "Dossier d'enregistrement par défaut", "Standardspeicherort", "Carpeta de guardado predeterminada")
-X(C_REC_DIR,
-  "录屏保存位置", "錄影儲存位置", "Recording save location", "録画の保存先", "녹화 저장 위치",
-  "Dossier des enregistrements", "Speicherort für Aufnahmen", "Carpeta de grabaciones")
-X(C_REC_SAME,
-  "（同默认保存位置）", "（同預設儲存位置）", "(same as the default)", "（既定の保存先と同じ）",
-  "(기본 저장 위치와 같음)", "(comme le dossier par défaut)", "(wie der Standardspeicherort)",
-  "(igual que la carpeta predeterminada)")
 X(C_CHANGE, "更改…", "變更…", "Change…", "変更…", "변경…", "Changer…", "Ändern…", "Cambiar…")
 X(C_NAME, "文件名格式:", "檔案名稱格式:", "File name format:", "ファイル名の形式:", "파일 이름 형식:", "Format du nom :",
   "Dateinamenformat:", "Formato del nombre:")
@@ -708,8 +698,6 @@ X(H_OCRCOPY, "复制文字:", "複製文字:", "Copy text:", "文字コピー:",
   "Copiar texto:")
 X(H_PICK, "取色器:", "取色器:", "Color picker:", "カラーピッカー:", "색상 추출:", "Pipette :", "Farbwähler:",
   "Cuentagotas:")
-X(H_RECORD, "录屏:", "螢幕錄影:", "Screen recording:", "画面録画:", "화면 녹화:", "Filmer l'écran :",
-  "Bildschirmaufnahme:", "Grabar pantalla:")
 X(H_WINDOW, "快存当前窗口", "快存目前視窗", "Save active window", "現在の窓を保存", "활성 창 저장",
   "Sauver la fenêtre", "Aktives Fenster", "Guardar ventana")
 X(H_LONG, "长截图", "長截圖", "Scrolling capture", "スクロールキャプチャ", "스크롤 캡처", "Capture défilante", "Scrollaufnahme", "Captura con desplazamiento")
@@ -780,10 +768,6 @@ X(SC_OCR, "识别文字", "辨識文字", "Recognize text", "文字を読み取�
   "Reconocer texto")
 X(SC_LONG, "长截图", "長截圖", "Scrolling capture", "スクロールキャプチャ", "스크롤 캡처", "Capture défilante", "Scrollaufnahme",
   "Captura con desplazamiento")
-X(SC_REC, "录屏", "螢幕錄影", "Screen recording", "画面録画", "화면 녹화", "Enregistrement d'écran",
-  "Bildschirmaufnahme", "Grabar pantalla")
-X(SC_GIF, "录制 GIF", "錄製 GIF", "Record GIF", "GIF 録画", "GIF 녹화", "Enregistrer en GIF",
-  "GIF aufnehmen", "Grabar GIF")
 X(SC_CANCEL, "退出", "取消", "Cancel", "キャンセル", "취소", "Quitter", "Abbrechen", "Cancelar")
 X(SC_UNDO, "撤销", "復原", "Undo", "元に戻す", "실행 취소", "Annuler", "Rückgängig", "Deshacer")
 X(SC_PIN_CLIP,
@@ -982,10 +966,6 @@ X(TIP_FRONT, "置于顶层", "移到最上層", "Bring to front", "最前面へ�
   "In den Vordergrund", "Traer al frente")
 X(TIP_BACK, "置于底层", "移到最下層", "Send to back", "最背面へ移動", "맨 뒤로 보내기", "Mettre à l'arrière-plan",
   "In den Hintergrund", "Enviar al fondo")
-X(TIP_REC, "录屏  Ctrl+Shift+R", "螢幕錄影  Ctrl+Shift+R", "Record  Ctrl+Shift+R", "画面録画  Ctrl+Shift+R", "화면 녹화  Ctrl+Shift+R",
-  "Enregistrer l'écran  Ctrl+Shift+R", "Bildschirm aufnehmen  Ctrl+Shift+R", "Grabar pantalla  Ctrl+Shift+R")
-X(TIP_GIF, "录制 GIF  Ctrl+Shift+G", "錄製 GIF  Ctrl+Shift+G", "Record GIF  Ctrl+Shift+G", "GIF 録画  Ctrl+Shift+G", "GIF 녹화  Ctrl+Shift+G",
-  "Enregistrer en GIF  Ctrl+Shift+G", "GIF aufnehmen  Ctrl+Shift+G", "Grabar GIF  Ctrl+Shift+G")
 X(TIP_TRANS, "翻译图中的文字", "翻譯圖中的文字", "Translate the text in the picture", "図の中の文字を翻訳",
   "그림 속 글자를 번역", "Traduire le texte de l'image", "Text im Bild übersetzen", "Traducir el texto de la imagen")
 /* the three sizes */
@@ -1018,62 +998,6 @@ X(OV_SAVE_FAILED,
   "保存に失敗しました。パスと権限を確認してください。", "저장 실패. 경로와 권한을 확인하세요.",
   "Échec de l'enregistrement. Vérifiez le chemin et les droits.",
   "Speichern fehlgeschlagen. Pfad und Rechte prüfen.", "Error al guardar. Revisa la ruta y los permisos.")
-X(REC_SAVED, "录屏已保存", "螢幕錄影已儲存", "Recording saved", "録画を保存しました", "녹화 저장됨",
-  "Enregistrement sauvegardé", "Aufnahme gespeichert", "Grabación guardada")
-X(REC_FAILED, "录屏失败", "螢幕錄影失敗", "Recording failed", "録画に失敗しました", "녹화 실패",
-  "Échec de l'enregistrement", "Aufnahme fehlgeschlagen", "Error al grabar")
-X(REC_INTERRUPTED, "录屏中断，已保存片段", "螢幕錄影中斷，已儲存片段",
-  "Recording interrupted. Clip saved.", "録画が中断されました。ここまでを保存しました。",
-  "녹화가 중단되어 지금까지의 영상을 저장했습니다.", "Enregistrement interrompu. Extrait enregistré.",
-  "Aufnahme unterbrochen. Ausschnitt gespeichert.", "Grabación interrumpida. Se guardó el fragmento.")
-X(REC_BUSY, "正在录屏，请先停止", "正在錄影，請先停止", "Recording is already in progress",
-  "録画中です。先に停止してください", "녹화 중입니다. 먼저 중지하세요", "Un enregistrement est déjà en cours",
-  "Eine Aufnahme läuft bereits", "Ya se está grabando")
-X(REC_SAVING, "正在保存…", "正在儲存…", "Saving…", "保存中…", "저장 중…", "Enregistrement…",
-  "Wird gespeichert…", "Guardando…")
-X(REC_PAUSED, "已暂停", "已暫停", "Paused", "一時停止", "일시 정지", "En pause", "Pausiert", "En pausa")
-X(REC_TRAY_PAUSE, "暂停录屏", "暫停錄影", "Pause recording", "録画を一時停止", "녹화 일시 정지",
-  "Mettre l’enregistrement en pause", "Aufnahme pausieren", "Pausar la grabación")
-X(REC_TRAY_RESUME, "继续录屏", "繼續錄影", "Resume recording", "録画を再開", "녹화 재개",
-  "Reprendre l’enregistrement", "Aufnahme fortsetzen", "Reanudar la grabación")
-X(REC_TRAY_END, "结束录屏", "結束錄影", "Stop recording", "録画を終了", "녹화 종료",
-  "Arrêter l’enregistrement", "Aufnahme beenden", "Finalizar la grabación")
-X(REC_START, "开始录制  Enter", "開始錄影  Enter", "Start  Enter", "録画開始  Enter", "녹화 시작  Enter",
-  "Démarrer  Entrée", "Starten  Eingabe", "Iniciar  Intro")
-X(REC_CANCEL, "取消  Esc", "取消  Esc", "Cancel  Esc", "キャンセル  Esc", "취소  Esc", "Annuler  Échap",
-  "Abbrechen  Esc", "Cancelar  Esc")
-X(REC_STOP, "停止录制", "停止錄影", "Stop recording", "録画を停止", "녹화 중지", "Arrêter l'enregistrement",
-  "Aufnahme stoppen", "Detener grabación")
-X(REC_PAUSE, "暂停  Ctrl+Shift+P", "暫停  Ctrl+Shift+P", "Pause  Ctrl+Shift+P", "一時停止  Ctrl+Shift+P",
-  "일시 정지  Ctrl+Shift+P", "Pause  Ctrl+Shift+P", "Pause  Ctrl+Shift+P", "Pausar  Ctrl+Shift+P")
-X(REC_RESUME, "继续  Ctrl+Shift+P", "繼續  Ctrl+Shift+P", "Resume  Ctrl+Shift+P", "再開  Ctrl+Shift+P",
-  "재개  Ctrl+Shift+P", "Reprendre  Ctrl+Shift+P", "Fortsetzen  Ctrl+Shift+P", "Reanudar  Ctrl+Shift+P")
-X(REC_DISCARD, "放弃录制", "放棄錄影", "Discard recording", "録画を破棄", "녹화 버리기",
-  "Supprimer l'enregistrement", "Aufnahme verwerfen", "Descartar grabación")
-X(REC_CURSOR, "录制鼠标", "錄製游標", "Record cursor", "カーソルを録画", "커서 녹화", "Capturer le curseur",
-  "Cursor aufnehmen", "Grabar cursor")
-X(REC_CLICK_FX, "点击高亮", "點擊高亮", "Click highlight", "クリック強調", "클릭 강조", "Surligner les clics",
-  "Klick hervorheben", "Resaltar clics")
-X(REC_COUNTDOWN, "倒计时", "倒數計時", "Countdown", "カウントダウン", "카운트다운", "Compte à rebours",
-  "Countdown", "Cuenta atrás")
-X(REC_AUD_OFF, "无声", "無聲", "Off", "無音", "끔", "Muet", "Aus", "Sin audio")
-X(REC_AUD_SYS, "系统音", "系統音", "System", "システム", "시스템", "Système", "System", "Sistema")
-X(REC_AUD_MIC, "麦克风", "麥克風", "Mic", "マイク", "마이크", "Micro", "Mikro", "Micro")
-X(REC_AUD_BOTH, "全部", "全部", "Both", "両方", "모두", "Les deux", "Beide", "Ambos")
-X(REC_AUD_MISSING, "无法采集：%s　实际录音：%s", "無法擷取：%s　實際錄音：%s",
-  "Unavailable: %s   Recording audio: %s", "取得不可：%s　録音：%s", "사용 불가: %s   녹음: %s",
-  "Indisponible : %s   Audio enregistré : %s", "Nicht verfügbar: %s   Audioaufnahme: %s",
-  "No disponible: %s   Audio grabado: %s")
-X(REC_AUD_LOST, "音源中断：%s　当前录音：%s", "音源中斷：%s　目前錄音：%s", "Audio lost: %s   Now recording: %s",
-  "音声が中断：%s　現在の録音：%s", "음원 중단: %s   현재 녹음: %s", "Audio interrompu : %s   Audio restant : %s",
-  "Audio unterbrochen: %s   Verbleibend: %s", "Audio interrumpido: %s   Audio restante: %s")
-X(REC_AUD_PARTIAL, "%s（部分录音：%s）", "%s（部分錄音：%s）", "%s (partial audio: %s)", "%s（音声の一部のみ：%s）",
-  "%s (일부만 녹음: %s)", "%s (audio partiel : %s)", "%s (Teilaufnahme: %s)", "%s (audio parcial: %s)")
-X(REC_AUD_RESULT, "%s（音轨：%s）", "%s（音軌：%s）", "%s (audio: %s)", "%s（音声：%s）",
-  "%s (오디오: %s)", "%s (audio : %s)", "%s (Audio: %s)", "%s (audio: %s)")
-X(REC_MUTE, "静音", "靜音", "Mute", "ミュート", "음소거", "Couper le son", "Stummschalten", "Silenciar")
-X(REC_UNMUTE, "取消静音", "取消靜音", "Unmute", "ミュート解除", "음소거 해제", "Réactiver le son",
-  "Ton einschalten", "Activar audio")
 
 /* ---- pins (pin.c) ---- */
 X(PIN_OPACITY, "不透明度 %d%%", "不透明度 %d%%", "Opacity %d%%", "不透明度 %d%%", "불투명도 %d%%", "Opacité %d%%",
