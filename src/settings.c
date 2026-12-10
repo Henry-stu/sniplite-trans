@@ -822,6 +822,7 @@ static void show_exit_mode(HWND page, const Config *cfg)
     SendDlgItemMessageW(page, IDC_EXIT_ASK, CB_SETCURSEL, mode, 0);
 }
 
+static void show_ai(HWND p, bool cleared);
 static void page_command(HWND page, int id, int code, HWND ctl)
 {
     WCHAR path[MAX_PATH], arg[MAX_PATH + 16];
@@ -916,9 +917,9 @@ static void page_command(HWND page, int id, int code, HWND ctl)
             show_tip(GetDlgItem(page, PREF_AI_KEY), T(AI_KEY_FAILED), true);
             break;
         }
-        SetDlgItemTextW(page, PREF_AI_KEY, L"");   /* saved: the box stays empty */
         config_load(&S.cfg);
         S.saved = S.cfg;
+        show_ai(page, false);                      /* saved: the box stays empty */
         show_tip(ctl, T(P_SAVED), true);
         break;
     }
@@ -1438,6 +1439,25 @@ static LRESULT CALLBACK scroll_control(HWND h, UINT m, WPARAM wp, LPARAM lp, UIN
 
 #include "preferences_pages.inc"
 
+/* The Translate page: the fields, the line that says whether the service is set
+ * up, and the key box, which never shows the stored key and says that leaving it
+ * empty keeps it. */
+static void show_ai(HWND p, bool cleared)
+{
+    SetDlgItemTextW(p, PREF_AI_URL, S.cfg.ai_url);
+    SetDlgItemTextW(p, PREF_AI_MODEL, S.cfg.ai_model);
+    HWND key = GetDlgItem(p, PREF_AI_KEY);
+    SetDlgItemTextW(p, PREF_AI_KEY, L"");   /* stored, never shown */
+    SendMessageW(key, EM_SETLIMITTEXT, AI_KEY_CAP - 1, 0);
+    SendMessageW(key, EM_SETPASSWORDCHAR, 0x25CF, 0);
+    SendMessageW(key, EM_SETCUEBANNER, TRUE, (LPARAM)T(AI_KEY_CUE));
+    InvalidateRect(key, NULL, TRUE);
+    bool ready = S.cfg.ai_url[0] && S.cfg.ai_model[0] && S.cfg.ai_key[0] && !cleared;
+    SetDlgItemTextW(p, PREF_AI_STATUS, g_tr[ready ? S_AI_STATUS_OK : S_AI_STATUS_NONE]);
+    InvalidateRect(GetDlgItem(p, PREF_AI_STATUS), NULL, TRUE);
+}
+
+
 static void populate_page(int i);
 static int rail_width(HWND h, int width)
 {
@@ -1639,16 +1659,9 @@ static void populate_page(int i)
         CheckDlgButton(p, PREF_PICK_FMT, S.cfg.color_hex);
         CheckDlgButton(p, PREF_PICK_FMT + 60, !S.cfg.color_hex);
         break;
-    case PG_AI: {
-        SetDlgItemTextW(p, PREF_AI_URL, S.cfg.ai_url);
-        SetDlgItemTextW(p, PREF_AI_MODEL, S.cfg.ai_model);
-        HWND key = GetDlgItem(p, PREF_AI_KEY);
-        SetDlgItemTextW(p, PREF_AI_KEY, L"");   /* stored, never shown */
-        SendMessageW(key, EM_SETLIMITTEXT, AI_KEY_CAP - 1, 0);
-        SendMessageW(key, EM_SETPASSWORDCHAR, 0x25CF, 0);
-        InvalidateRect(key, NULL, TRUE);
+    case PG_AI:
+        show_ai(p, false);
         break;
-    }
     case PG_HOTKEYS:
         show_hotkeys();
         for (int k = 0; k < BK_COUNT; k++)

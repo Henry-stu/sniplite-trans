@@ -42,38 +42,38 @@
         .byte 0, 0, 0, 0
 .Lic_pen:
         .byte 1, 11, 0, 0
-        .long 0x3FB126E9, 0x4195D4FE
-        .long 0x3F9D4FDF, 0x4195B22D
-        .long 0x3F9DB22D, 0x41941062
-        .long 0x3FA70A3D, 0x41908B44
-        .long 0x3FBD2F1B, 0x418B4DD3
-        .long 0x400E6666, 0x41700831
-        .long 0x401E76C9, 0x41670A3D
-        .long 0x402DA1CB, 0x4161020C
-        .long 0x408B1AA0, 0x41460419
-        .long 0x415449BA, 0x405D1EB8
-        .long 0x4183F9DB, 0x40D66E98
+        .long 0x400FBE77, 0x418ED917
+        .long 0x4006C8B4, 0x418EBA5E
+        .long 0x4006F9DB, 0x418D4189
+        .long 0x400B22D1, 0x418A1687
+        .long 0x40151EB8, 0x41856042
+        .long 0x404020C5, 0x41680831
+        .long 0x404E978D, 0x415FEF9E
+        .long 0x405C49BA, 0x415A8312
+        .long 0x409D2F1B, 0x4142353F
+        .long 0x414F0E56, 0x40837CEE
+        .long 0x417D8D50, 0x40E0FDF4
         .byte 1, 10, 0, 0
-        .long 0x4183F9DB, 0x40D66E98
-        .long 0x40D8F5C3, 0x41838106
-        .long 0x40C245A2, 0x41889BA6
-        .long 0x40B9C28F, 0x418A3333
-        .long 0x40B170A4, 0x418B5E35
-        .long 0x40A07AE1, 0x418D3B64
-        .long 0x4086F1AA, 0x418F9BA6
-        .long 0x40216873, 0x4193E354
-        .long 0x3FE16873, 0x41956C8B
-        .long 0x3FB126E9, 0x4195D4FE
+        .long 0x417D8D50, 0x40E0FDF4
+        .long 0x40E34396, 0x417CB439
+        .long 0x40CED917, 0x4182F1AA
+        .long 0x40C72B02, 0x41846042
+        .long 0x40BFB646, 0x41856E98
+        .long 0x40B06A7F, 0x41871CAC
+        .long 0x409970A4, 0x41893F7D
+        .long 0x405147AE, 0x418D1893
+        .long 0x402570A4, 0x418E7AE1
+        .long 0x400FBE77, 0x418ED917
         .byte 1, 9, 0, 0
-        .long 0x41681893, 0x4010F5C3
-        .long 0x417B6042, 0x3FAB020C
-        .long 0x4188645A, 0x3FC08312
-        .long 0x418F1062, 0x400D3F7D
-        .long 0x41947AE1, 0x4049999A
-        .long 0x419624DD, 0x407A1CAC
-        .long 0x41952D0E, 0x4090D4FE
-        .long 0x418DD70A, 0x40AFA5E3
-        .long 0x41681893, 0x4010F5C3
+        .long 0x4160E148, 0x40427EFA
+        .long 0x41723D71, 0x400CED91
+        .long 0x4182C083, 0x4016A7F0
+        .long 0x4188C28F, 0x403F1AA0
+        .long 0x418DA1CB, 0x407570A4
+        .long 0x418F20C5, 0x40908B44
+        .long 0x418E4189, 0x40A25604
+        .long 0x4187A7F0, 0x40BE147B
+        .long 0x4160E148, 0x40427EFA
         .byte 0, 0, 0, 0
         .byte 0, 0, 0, 0
 .Lic_marker:

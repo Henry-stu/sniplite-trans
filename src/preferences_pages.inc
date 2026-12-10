@@ -284,13 +284,23 @@ static int compose_page(int which, int width, bool create)
         full(f, PREF_LIVE, ROW_CHECK, T(P_PICK_LIVE), 32);
         full(f, PREF_PICK_KEYS, ROW_ACTION, T(P_PICK_KEYS), 32);
         break;
-    case PG_AI:
-        head_help(f, T(AI_TITLE), S_AI_NOTE);
+    case PG_AI: {
+        HWND p = f->page;
+        int gap = dip(p, 12), split = MINI(f->w * 46 / 100, dip(p, 230));
+        int field = MINI(f->w - split, dip(p, 370)), h = dip(p, 31);
+        head_help(f, T(AI_GROUP), S_AI_NOTE);
         pair(f, PREF_AI_URL_LABEL, T(AI_URL_LABEL), PREF_AI_URL, ROW_EDIT, NULL);
         pair(f, PREF_AI_MODEL_LABEL, T(AI_MODEL_LABEL), PREF_AI_MODEL, ROW_EDIT, NULL);
         pair(f, PREF_AI_KEY_LABEL, T(AI_KEY_LABEL), PREF_AI_KEY, ROW_EDIT, NULL);
-        full(f, PREF_AI_APPLY, ROW_ACTION, T(P_APPLY), 32);
+        /* Apply lines up with the fields, so the button reads as theirs. */
+        widget(f, PREF_AI_APPLY, ROW_ACTION, T(P_APPLY), f->x + split, f->y + dip(p, 2),
+               field, h - dip(p, 4));
+        f->y += h + f->gap;
+        (void)gap;
+        full(f, PREF_AI_STATUS, ROW_TEXT, T(AI_STATUS_NONE), 24);
+        full(f, PREF_AI_NOTE, ROW_TEXT, T(AI_NOTE), 64);
         break;
+    }
     case PG_HOTKEYS:
         head_help(f, T(P_GLOBAL), S_H_HINT);
         for (int i = 1; i < HK_COUNT; i++)

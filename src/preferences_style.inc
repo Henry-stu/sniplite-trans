@@ -31,6 +31,8 @@ enum {
     PREF_AI_KEY_LABEL,
     PREF_AI_KEY,
     PREF_AI_APPLY,
+    PREF_AI_STATUS,
+    PREF_AI_NOTE,
     PREF_BIND = 3200,
     PREF_HELP = 6000
 };

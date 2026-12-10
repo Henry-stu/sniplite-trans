@@ -1089,6 +1089,26 @@ X(AI_NONE, "没有可翻译的文字", "沒有可翻譯的文字", "Nothing to t
   "번역할 텍스트가 없습니다", "Rien à traduire", "Nichts zu übersetzen", "Nada que traducir")
 X(AI_FAILED, "翻译失败", "翻譯失敗", "Translation failed", "翻訳に失敗しました", "번역 실패", "Échec de la traduction",
   "Übersetzung fehlgeschlagen", "Error al traducir")
+X(AI_GROUP, "服务", "服務", "Service", "サービス", "서비스", "Service", "Dienst", "Servicio")
+X(AI_STATUS_OK, "已配置。翻译时只把识别出的文字发给服务，截图不会离开这台电脑。",
+  "已設定。翻譯時只會把辨識出的文字傳給服務，截圖不會離開這台電腦。",
+  "Set up. Only the recognised text is sent; the screenshot stays here.",
+  "設定済み。送信されるのは認識した文字だけで、画面は送られません。",
+  "설정되었습니다. 인식된 텍스트만 전송되며 화면은 전송되지 않습니다.",
+  "Configure, seul le texte reconnu est envoye.",
+  "Eingerichtet, nur der erkannte Text wird gesendet.",
+  "Configurado, solo se envia el texto reconocido.")
+X(AI_STATUS_NONE, "尚未配置。填好上面三项，点「应用」就能用翻译。",
+  "尚未設定。填好上面三項，按「套用」就能使用翻譯。",
+  "Not set up yet. Fill in the three fields above, then click Apply.",
+  "未設定です。上の3項目を入力して「適用」を押してください。",
+  "아직 설정되지 않았습니다. 위 세 항목을 입력하고 적용을 누르세요.",
+  "Pas encore configure. Remplissez les trois champs puis Appliquer.",
+  "Noch nicht eingerichtet. Die drei Felder ausfuellen, dann Anwenden.",
+  "Sin configurar. Rellena los tres campos y pulsa Aplicar.")
+X(AI_KEY_CUE, "留空则保持不变", "留空則保持不變", "Leave empty to keep the stored key",
+  "空欄なら現在のキーを保持", "비워 두면 기존 키 유지", "Vide : la cle est conservee",
+  "Leer: Schluessel bleibt", "Vacio: se conserva la clave")
 X(AI_STATUS, "HTTP %d", "HTTP %d", "HTTP %d", "HTTP %d", "HTTP %d", "HTTP %d", "HTTP %d", "HTTP %d")
 X(AI_PROMPT,
   "把下面的文字翻译成%s。只输出译文，保留原有的换行和排版，不要解释、不要加引号。",
