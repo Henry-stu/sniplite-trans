@@ -82,8 +82,6 @@ static HWND widget(Flow *f, int id, int kind, const WCHAR *text, int x, int y, i
                 S.subclass(h, pref_button_proc, 2, 0);
         }
         if (kind == ROW_EDIT)
-            SendMessageW(h, EM_SETMARGINS, EC_LEFTMARGIN | EC_RIGHTMARGIN, MAKELPARAM(dip(h, 6), dip(h, 6)));
-        if (kind == ROW_EDIT)
             SendMessageW(h, EM_SETLIMITTEXT, id == PREF_APPS_EDIT ? 255 : MAX_PATH - 1, 0);
     }
     if (!h)
@@ -93,6 +91,9 @@ static HWND widget(Flow *f, int id, int kind, const WCHAR *text, int x, int y, i
                           : kind == ROW_HEAD ? style.heading
                                              : style.body),
                  FALSE);
+    if (kind == ROW_EDIT)   /* after the font: EM_SETFONT resets these margins */
+        SendMessageW(h, EM_SETMARGINS, EC_LEFTMARGIN | EC_RIGHTMARGIN,
+                     MAKELPARAM(dip(h, 10), dip(h, 10)));
     if (kind == ROW_COMBO) {
         SendMessageW(h, CB_SETITEMHEIGHT, 0, dip(h, 26));
         SendMessageW(h, CB_SETITEMHEIGHT, (WPARAM)-1, MAXI(dip(h, 22), height - 6));
@@ -173,8 +174,9 @@ static void pair_row(Flow *f, int label, int label_kind, const WCHAR *text, int 
     int inset = label_kind == ROW_CHECK ? button_text_inset(p, true) : 0;
     int h = MAXI(dip(p, 31), measured(f, text, MAXI(1, split - gap - inset), style.body) + dip(p, 6));
     int field = MINI(f->w - split, dip(p, kind == ROW_KEY ? 220 : 370));
+    int pad = kind == ROW_EDIT ? dip(p, 3) : 0;   /* its text sits centred, not at the top */
     widget(f, label, label_kind, text, f->x, f->y + (label_kind == ROW_TEXT ? dip(p, 4) : 0), split - gap, h);
-    widget(f, id, kind, value, f->x + split, f->y, field, h);
+    widget(f, id, kind, value, f->x + split, f->y + pad, field, h - pad * 2);
     f->y += h + f->gap;
 }
 static void pair(Flow *f, int label, const WCHAR *text, int id, int kind, const WCHAR *value)
