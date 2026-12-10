@@ -10,6 +10,11 @@
 /* The installer: as build.bat makes it, and under this very name in every release.
  * Installed copies ask for it by name when they update, so it must not be renamed. */
 #define SETUP_FILE L"sniplite_win_setup_amd64.exe"
+/* This fork is portable only and publishes no installer. The check would offer the
+ * upstream releases, and installing one replaces this build with a version that has
+ * no translation, so it stays out. UPDATE_REPO is still what ocr_get.c fetches the
+ * text-recognition module from, so it must keep naming upstream. */
+#define UPDATE_DISABLED 1
 #define UPDATE_TAG_CAP 32
 
 typedef enum {

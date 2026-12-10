@@ -817,7 +817,7 @@ static void apply_config(const Config *in)
         tray_remove();
     /* the result is shown as a tray balloon: without the icon there is no point checking,
      * nor in a portable copy, which the installer does not update */
-    bool check = !SNIPLITE_PORTABLE && c->auto_update && c->tray;
+    bool check = !UPDATE_DISABLED && !SNIPLITE_PORTABLE && c->auto_update && c->tray;
     if (check && !D.update_timer) {
         D.update_timer = SetTimer(D.hwnd, TIMER_UPDATE, UPDATE_FIRST_MS, NULL) != 0;
     } else if (!check && D.update_timer) {
@@ -3047,7 +3047,7 @@ static LRESULT CALLBACK daemon_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
                 ov_begin();
         } else if (wp == TIMER_UPDATE) { /* the check runs in its own process */
             SetTimer(h, TIMER_UPDATE, UPDATE_EVERY_MS, NULL);
-            if (D.cfg.auto_update && D.cfg.tray)
+            if (!UPDATE_DISABLED && D.cfg.auto_update && D.cfg.tray)
                 run_helper(L" --update-check", true);
         } else if (wp == TIMER_THEME) {
             theme_apply();

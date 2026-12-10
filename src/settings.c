@@ -561,6 +561,10 @@ static void upd_check(void)
 {
     if (S.busy || SNIPLITE_PORTABLE)
         return;
+    if (UPDATE_DISABLED) {   /* a portable fork: there is nothing here to update to */
+        upd_status(T(U_FORK));
+        return;
+    }
     upd_buttons(false, false);
     upd_status(T(U_CHECKING));
     if (!upd_run(check_thread)) {
@@ -1695,9 +1699,11 @@ static void populate_page(int i)
         SetDlgItemTextW(p, PREF_APPS_EDIT, S.cfg.block_apps);
         break;
     case PG_UPDATE:
-        CheckDlgButton(p, IDC_U_AUTO, S.cfg.auto_update && !SNIPLITE_PORTABLE);
-        EnableWindow(GetDlgItem(p, IDC_U_AUTO), !SNIPLITE_PORTABLE);
-        EnableWindow(GetDlgItem(p, IDC_U_CHECK), !SNIPLITE_PORTABLE);
+        CheckDlgButton(p, IDC_U_AUTO, S.cfg.auto_update && !SNIPLITE_PORTABLE && !UPDATE_DISABLED);
+        EnableWindow(GetDlgItem(p, IDC_U_AUTO), !SNIPLITE_PORTABLE && !UPDATE_DISABLED);
+        EnableWindow(GetDlgItem(p, IDC_U_CHECK), !SNIPLITE_PORTABLE && !UPDATE_DISABLED);
+        if (UPDATE_DISABLED)
+            upd_status(T(U_FORK));
         ShowWindow(GetDlgItem(p, IDC_U_INSTALL), SW_HIDE);
         break;
     case PG_OCR:

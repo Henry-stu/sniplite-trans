@@ -722,6 +722,14 @@ X(APPS_FILTER, "程序 (*.exe)", "程式 (*.exe)", "Programs (*.exe)", "プロ�
 X(H_BUILTIN, "内置快捷键", "內建快速鍵", "Shortcuts", "ショートカット", "단축키 목록", "Aide-mémoire",
   "Tastenkürzel", "Ver atajos")
 X(OK_BTN, "确定", "確定", "OK", "OK", "확인", "OK", "OK", "Aceptar")
+X(U_FORK, "这是修改版，不提供自动更新。新版本请到项目主页下载。",
+  "這是修改版，不提供自動更新。新版本請到專案首頁下載。",
+  "This is a modified build; it does not update itself. Download new versions from the project page.",
+  "これは改変版です。自動更新はありません。新しい版はプロジェクトページから取得してください。",
+  "수정판입니다. 자동 업데이트는 없습니다. 새 버전은 프로젝트 페이지에서 받으세요.",
+  "Version modifiee : pas de mise a jour automatique. Telechargez-la depuis la page du projet.",
+  "Angepasste Fassung: keine automatische Aktualisierung. Neue Fassungen auf der Projektseite.",
+  "Version modificada: sin actualizacion automatica. Descarga las nuevas en la pagina del proyecto.")
 X(U_VERSION,
   "当前版本：%s", "目前版本：%s", "Version %s", "現在のバージョン：%s", "현재 버전: %s", "Version %s",
   "Version %s", "Versión %s")
