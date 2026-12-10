@@ -1,3 +1,8 @@
+> **这是一个修改版（fork）**，基于 [MrTangLuyao/sniplite](https://github.com/MrTangLuyao/sniplite)。
+> 它加了「截图内翻译」，去掉了录屏和几个用不上的按钮，并修了一些硌手的地方。
+> 改了什么、为什么改，见 **[FORK.md](FORK.md)**。
+> 下面的原始文档保留原样，它描述的是上游的功能集。
+
 <div align="center">
 
 <img src="pics/icon.png" width="96" alt="sniplite icon">
