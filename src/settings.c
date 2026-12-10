@@ -1047,7 +1047,7 @@ static void page_command(HWND page, int id, int code, HWND ctl)
         break;
     }
     case IDC_PROJECT:
-        ShellExecuteW(S.dlg, L"open", L"https://" UPDATE_HOST UPDATE_REPO, NULL, NULL, SW_SHOWNORMAL);
+        ShellExecuteW(S.dlg, L"open", L"https://" SNIPLITE_URL_HOST SNIPLITE_URL_REPO, NULL, NULL, SW_SHOWNORMAL);
         break;
     case IDC_U_CHECK:
         upd_check();

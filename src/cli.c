@@ -177,12 +177,12 @@ int cli_main(int argc, WCHAR **argv)
     }
     const WCHAR *c = av[0];
     if (arg_eq(c, L"help") || arg_eq(c, L"-h") || arg_eq(c, L"--help") || arg_eq(c, L"/?")) {
-        cli_print(L"sniplite " SNIPLITE_VERSION, false);
+        cli_print(SNIPLITE_PRODUCT L" " SNIPLITE_VERSION, false);
         cli_print(T(HELP), false);
         return EXIT_OK;
     }
     if (arg_eq(c, L"version") || arg_eq(c, L"--version")) {
-        cli_print(L"sniplite " SNIPLITE_VERSION L"\n", false);
+        cli_print(SNIPLITE_PRODUCT L" " SNIPLITE_VERSION L"\n", false);
         return EXIT_OK;
     }
     bool json = has_opt(ac, av, L"--json");

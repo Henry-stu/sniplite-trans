@@ -350,7 +350,8 @@ static int compose_page(int which, int width, bool create)
     }
     case PG_ABOUT:
         full_help(f, IDC_VERSION, ROW_TEXT,
-                  SNIPLITE_PORTABLE ? L"sniplite " SNIPLITE_VERSION L" portable" : L"sniplite " SNIPLITE_VERSION,
+                  SNIPLITE_PORTABLE ? SNIPLITE_PRODUCT L" " SNIPLITE_VERSION L" portable"
+                                    : SNIPLITE_PRODUCT L" " SNIPLITE_VERSION,
                   30, S_P_AUTHORS);
         full(f, IDC_TAGLINE, ROW_TEXT, T(TAGLINE), 25);
         full(f, IDC_LICENSE, ROW_TEXT, T(A_LICENSE), 25);

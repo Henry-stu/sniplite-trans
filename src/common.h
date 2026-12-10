@@ -21,7 +21,13 @@
 #include <stdbool.h>
 #include <string.h>
 
-#define SNIPLITE_VERSION L"1.7.5"
+#define SNIPLITE_VERSION L"1.7.6"   /* this fork's own number; upstream is 1.7.5 */
+#define SNIPLITE_PRODUCT L"sniplite-trans" /* what the about page calls it */
+/* The About page's "view on GitHub" link. Point these at this fork once it has a
+ * repository of its own; they are deliberately not UPDATE_REPO, which must keep
+ * naming upstream for the text-recognition module. */
+#define SNIPLITE_URL_HOST L"github.com"
+#define SNIPLITE_URL_REPO L"/MrTangLuyao/sniplite"
 
 #ifndef SNIPLITE_PORTABLE
 #define SNIPLITE_PORTABLE 0
