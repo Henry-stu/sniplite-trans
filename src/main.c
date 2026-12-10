@@ -3236,8 +3236,12 @@ static int daemon_main(HINSTANCE inst, int argc, WCHAR **argv, bool from_cli, in
     config_path(ini, COUNTOF(ini));
     bool fresh = GetFileAttributesW(ini) == INVALID_FILE_ATTRIBUTES;
     config_load(&c);
-    if (fresh && !SNIPLITE_PORTABLE)
-        autostart_set(true); /* a newly downloaded copy starts with Windows */
+    if (!SNIPLITE_PORTABLE) {
+        if (fresh)
+            autostart_set(true);   /* a newly downloaded copy starts with Windows */
+        else
+            autostart_repair();    /* and one that was moved keeps starting */
+    }
     ov_palette_load(c.palette);
     for (int id = 1; id < HK_COUNT; id++)
         if (so.set[id]) {

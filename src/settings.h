@@ -14,4 +14,5 @@ bool settings_open(const WCHAR *page);
 /* the Start menu shortcut: on for a fresh copy, and what the checkbox reads */
 bool autostart_set(bool on);
 bool autostart_on(void);
+bool autostart_repair(void); /* re-point it here if the folder moved */
 int shortcuts_main(HINSTANCE inst); /* `sniplite.exe --shortcuts`: the short shortcut list */

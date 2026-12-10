@@ -166,6 +166,31 @@ bool autostart_on(void)
     return startup_link(link) && GetFileAttributesW(link) != INVALID_FILE_ATTRIBUTES;
 }
 
+/* The shortcut keeps its target as a path, so a moved folder leaves it pointing at
+ * nothing. Reading it back as bytes is enough: if this copy's path is not in there,
+ * the shortcut is made again. */
+bool autostart_repair(void)
+{
+    WCHAR link[MAX_PATH + 20], exe[MAX_PATH];
+    if (!startup_link(link) || !GetModuleFileNameW(NULL, exe, MAX_PATH))
+        return false;
+    HANDLE f = CreateFileW(link, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                          NULL, OPEN_EXISTING, 0, NULL);
+    if (f == INVALID_HANDLE_VALUE)
+        return false;                      /* not on at all: nothing to repair */
+    BYTE buf[8192];
+    DWORD size = GetFileSize(f, NULL), got = 0;
+    bool found = false;
+    if (size >= 4 && size <= sizeof buf && ReadFile(f, buf, size, &got, NULL) && got == size) {
+        int n = lstrlenW(exe) * 2;
+        for (DWORD i = 0; !found && (int)(i + n) <= (int)got; i++)
+            if (!memcmp(buf + i, exe, (size_t)n))
+                found = true;
+    }
+    CloseHandle(f);
+    return !found && autostart_set(true);   /* the folder moved: point it here */
+}
+
 /* ---- hotkey field ------------------------------------------------------------------
  * A flat field showing the key combination. Click (or Space) to record; while
  * recording it shows the modifiers being held and takes the next real key.
