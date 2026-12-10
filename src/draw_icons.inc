@@ -260,25 +260,25 @@
 /* long screenshot: a frame open at the bottom, and an arrow leaving it downwards */
 .Lic_long:
         .byte 1, 2, 0, 0
-        .long 0x41002D0E, 0x4086353F
-        .long 0x419322D1, 0x4086353F
+        .long 0x4102B852, 0x40950E56
+        .long 0x418DC49C, 0x40950E56
         .byte 1, 2, 0, 0
-        .long 0x41002D0E, 0x411FA1CB
-        .long 0x419322D1, 0x411FA1CB
+        .long 0x4102B852, 0x411FA9FC
+        .long 0x418DC49C, 0x411FA9FC
         .byte 1, 2, 0, 0
-        .long 0x41002D0E, 0x417B020C
-        .long 0x419322D1, 0x417B020C
+        .long 0x4102B852, 0x4173BA5E
+        .long 0x418DC49C, 0x4173BA5E
         .byte 1, 2, 0, 0
-        .long 0x4088FDF4, 0x40316873
-        .long 0x4088FDF4, 0x4189D2F2
+        .long 0x4097A5E3, 0x40566666
+        .long 0x4097A5E3, 0x41853333
         .byte 1, 3, 0, 0
-        .long 0x400C8B44, 0x40811EB8
-        .long 0x4088FDF4, 0x3F9D2F1B
-        .long 0x40CBAE14, 0x40811EB8
+        .long 0x40347AE1, 0x4090624E
+        .long 0x4097A5E3, 0x3FF70A3D
+        .long 0x40D4FDF4, 0x4090624E
         .byte 1, 3, 0, 0
-        .long 0x400C8B44, 0x417F70A4
-        .long 0x4088FDF4, 0x41962D0E
-        .long 0x40CBAE14, 0x417F70A4
+        .long 0x40347AE1, 0x4177CED9
+        .long 0x4097A5E3, 0x41908F5C
+        .long 0x40D4FDF4, 0x4177CED9
         .byte 0, 0, 0, 0
         .byte 0, 0, 0, 0
 /* to the front: an arrow up to a line at the top */
