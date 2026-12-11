@@ -129,14 +129,24 @@ API Key（密码框，输入显示圆点，**从不回显已存值**，保存后
 从工具栏、右键菜单、内置快捷键移除。绘制引擎里的代码保留——`spot_top` 和共享暗层
 牵扯十几处汇编比较，单独清理风险不划算，而且现在没有任何入口能创建它。
 
+### 11. 旋转热区覆盖整个选区
+
+编辑阶段没选工具时，热区判定对选区内**任何一点**都返回真，想拖动选区结果把图转了。
+收窄到四角，并且按当前选区实时判定（移动/缩放之后热区不会留在旧位置）。
+
+### 12. 紧行距下译文互相覆盖
+
+回绘是逐行"先铺底、再写字"，两行框重叠时后一行的铺底会盖掉前一行已写好的译文。
+改成三遍：收集 → 统一铺底 → 统一写字。
+
 ---
 
 ## 四、当前状态
 
 | | |
 |---|---|
-| 分支 | `port175`，基于上游 1.7.5 的那次提交之上（`git log --oneline 5b00f7a..HEAD` 看全部） |
-| 版本 |  |
+| 分支 | `port175`，24 个提交，基于上游 1.7.5 的那次提交之上 |
+| 版本 | sniplite-trans 1.7.6 |
 | 编译 | w64devkit 2.12.0（GCC 16.2.0 / binutils 2.47），**只用 MinGW-w64，不支持 MSVC**（核心是 GNU as 语法） |
 | 构建 | `build.bat` → `build\sniplite-trans.exe` |
 | 发布 | `pack-release.ps1` → `dist\sniplite-trans-<版本>.zip`，包内自带顶层目录（exe + LICENSE + FORK.md），**不含 ini** |
@@ -204,12 +214,7 @@ sniplite-trans.exe --settings ai
    `CMD_*` 由 `bindings.def` 生成（`.equ` 在 `ov_input.S`），改绑定时两边都要一致；
    `HK_COUNT` 在 `asm.inc` 里手写，必须和枚举数量对上。
 
-7. **`--version` 在守护进程运行时没有输出。**
-   程序是单实例的：后台进程在跑时，第二个 `sniplite-trans.exe --version` 会把命令
-   通过 IPC 转给后台进程，然后自己退出，**stdout 什么都没有**。
-   要拿到版本，先结束所有 `sniplite-trans` 进程，或者用 `sniplite-trans.com`。
-
-8. **图标/光标位图不要手改。**
+7. **图标/光标位图不要手改。**
    它们是从几何生成后写进去的，手改容易出现断行、断轮廓。
 
 ---
@@ -410,6 +415,28 @@ sniplite-trans.exe   517,120 → 约 465 KB（−52 KB，−10%）
 绘制引擎里的代码暂时保留——`spot_top` 和共享暗层牵扯十几处汇编比较，
 单独清理风险不划算，而且现在**没有任何入口能创建聚光灯**。
 
+### 10. 旋转热区覆盖整个选区
+
+**痛点**：编辑阶段没选任何工具时，`ov_rot_hit()` 对选区内的**任何一点**都返回真。
+框选后想拖动选区，结果整张图转起来了。
+
+**改动**：去掉那个提前返回，只保留原有的四角判定；并且未旋转时先按当前选区同步一次，
+移动或缩放选区之后热区跟着走，不会留在旧位置。
+
+没有改成"按住 Alt 才旋转"，因为 Alt 在旋转过程中已经用于解除角度吸附，再叠一个含义会打架。
+
+### 11. 紧行距下译文互相覆盖
+
+**痛点**：回绘是逐行"先铺底、再写字"，遇到两行框重叠（紧行距、中英混排），
+后一行的铺底会落在前一行**已经写好的译文**上，看起来像被啃掉一截。
+
+**改动**：改成三遍——先把所有行收集起来（框、采样到的背景色、文本），
+再统一铺底，最后统一写字。任何铺底都不可能落在任何译文之后。
+采样也提到铺底之前，否则后一行的采样点可能落在已经被填过的区域上。
+
+> 之前试过"把覆盖框外扩 20%"来补残留，方向是反的：外扩只会让重叠更大，
+> 反而多盖掉相邻行的原文。
+
 ## 现在的样子
 
 **首选项**（9 页）：常规 / 截图 / 贴图 / 取色器 / 文字识别 / 翻译接口 / 快捷键 / 更新 / 关于
@@ -498,6 +525,11 @@ MIT，与原项目一致。原作者的版权声明完整保留在 [LICENSE](LIC
 ## 附录 B：提交记录
 
 ```
+d495ae1 fix: the wide strings the rename only renamed in comments
+3269b4a fix: cover every line before writing any of them
+70a0e64 fix: the rotate zone is the corners, not the whole selection
+3a17346 docs: the version the handover was missing, and the trap that emptied it
+e8877e3 docs: one file to hand the project over with
 57c0b37 rename: sniplite-trans everywhere the name is the program's
 39f243a feat: 1.7.6, a name of its own, and a link that is not upstream's
 054c639 fix: keep the updater away from an installed copy
@@ -529,6 +561,7 @@ c5ea149 feat(toolbar): drop the copy-text and the close buttons from the bar
 .github/ISSUE_TEMPLATE/feature_request.yml
 .gitignore
 FORK.md
+HANDOVER.md
 LICENSE
 README.md
 build-uninstaller.ps1
