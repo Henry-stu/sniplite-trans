@@ -40,6 +40,8 @@ typedef LRESULT(WINAPI *PFN_DefSubclassProc)(HWND, UINT, WPARAM, LPARAM);
 enum { PG_GENERAL, PG_CAPTURE, PG_PIN, PG_PICKER, PG_OCR, PG_AI, PG_HOTKEYS, PG_UPDATE, PG_ABOUT, PG_COUNT };
 static const int kTabLabels[PG_COUNT] = {S_TAB_GENERAL, S_TAB_CAPTURE, S_G_PINS_GROUP, S_P_PICKER,
                                          S_TAB_OCR,     S_AI_TITLE,    S_TAB_HOTKEYS,  S_TAB_UPDATE, S_TAB_ABOUT};
+static const int kNavLabels[PG_COUNT] = {S_TAB_GENERAL, S_TAB_CAPTURE, S_P_NAV_PIN, S_P_PICKER,
+                                         S_TAB_OCR,     S_P_NAV_AI,    S_TAB_HOTKEYS, S_TAB_UPDATE, S_TAB_ABOUT};
 static const WCHAR kViewport[] = L"sniplite-trans.settings.viewport";
 
 static struct {
@@ -51,6 +53,7 @@ static struct {
     bool custom, confirm_update, reload_pending;
     int last_width;
     int page_width[PG_COUNT], page_height[PG_COUNT];
+    struct { RECT card[8]; int count; } groups[PG_COUNT];
     SIZE natural_window, page_size;
     UINT natural_dpi;
     int scroll[2], wheel[2]; /* SB_HORZ, SB_VERT */
@@ -245,14 +248,15 @@ static void draw_key_field(HWND h, HDC dc)
     RECT r;
     GetClientRect(h, &r);
     bool focus = GetFocus() == h;
-    FillRect(dc, &r, style.paper_brush);
+    SetDCBrushColor(dc, pref_surface(h));
+    FillRect(dc, &r, GetStockObject(DC_BRUSH));
     RECT face = r;
     InflateRect(&face, -1, -1);
-    shape(dc, face, dip(h, 10), style.field);
+    pref_box(h, dc, face, style.field, focus ? style.accent : style.border, 9);
     ink_wave(h, dc, face, style.field);
     if (focus) {
         RECT line = {dip(h, 8), r.bottom - dip(h, 3), r.right - dip(h, 8), r.bottom - dip(h, 2)};
-        shape(dc, line, 1, style.ink);
+        shape(dc, line, 1, style.accent);
     }
     WCHAR t[64];
     COLORREF tc = style.ink;
@@ -805,7 +809,7 @@ static void rebuild_general(void)
             DestroyWindow(S.page[i]);
         S.page[i] = NULL;
         S.page_width[i] = 0;
-        SetWindowTextW(S.nav[i], g_tr[kTabLabels[i]]);
+        SetWindowTextW(S.nav[i], g_tr[kNavLabels[i]]);
     }
     pref_fonts(S.dlg);
     SetWindowTextW(S.dlg, T(SETTINGS_TITLE));
@@ -1190,11 +1194,33 @@ static INT_PTR CALLBACK page_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
     }
     case WM_CTLCOLORDLG:
         return (INT_PTR)style.paper_brush;
+    case WM_ERASEBKGND: {
+        HDC dc = (HDC)wp;
+        RECT r;
+        GetClientRect(h, &r);
+        FillRect(dc, &r, style.paper_brush);
+        for (int i = 0; i < PG_COUNT; ++i) {
+            if (S.page[i] != h)
+                continue;
+            for (int j = 0; j < S.groups[i].count; ++j)
+                pref_box(h, dc, S.groups[i].card[j], style.card, style.border, 14);
+            break;
+        }
+        return TRUE;
+    }
     case WM_CTLCOLOREDIT:
         SetTextColor((HDC)wp, style.ink);
         SetBkColor((HDC)wp, style.high ? GetSysColor(COLOR_WINDOW) : style.field);
         return (INT_PTR)style.field_brush;
-    case WM_CTLCOLORSTATIC:
+    case WM_CTLCOLORSTATIC: {
+        int id = GetDlgCtrlID((HWND)lp);
+        COLORREF surface = pref_surface((HWND)lp);
+        bool quiet = id == IDC_INI_PATH || id == IDC_SAVE_LABEL || id == PREF_AI_STATUS || id == PREF_AI_NOTE ||
+                     id == IDC_TAGLINE || id == IDC_LICENSE;
+        SetTextColor((HDC)wp, quiet && !style.high ? style.muted : style.ink);
+        SetBkColor((HDC)wp, surface);
+        return (INT_PTR)(surface == style.card ? style.card_brush : style.paper_brush);
+    }
     case WM_CTLCOLORLISTBOX:
         SetTextColor((HDC)wp, style.ink);
         SetBkColor((HDC)wp, style.paper);
@@ -1430,6 +1456,8 @@ static LRESULT CALLBACK scrollbar_face(HWND h, UINT m, WPARAM w, LPARAM l, UINT_
 }
 static LRESULT CALLBACK scroll_control(HWND h, UINT m, WPARAM wp, LPARAM lp, UINT_PTR id, DWORD_PTR data)
 {
+    if (m == WM_NCDESTROY)
+        RemovePropW(h, kPrefCard);
     /* WM_TIMER is delivered after pending paints. A long list of native
      * children can otherwise consume an entire animation before the next tick. */
     if ((m == WM_PAINT || m == WM_NCPAINT) && style.wave && style.wave != h && !style.painting) {
@@ -1490,7 +1518,7 @@ static void show_ai(HWND p, bool cleared)
 static void populate_page(int i);
 static int rail_width(HWND h, int width)
 {
-    return MINI(dip(h, 146), MAXI(dip(h, 84), width / 4));
+    return MINI(dip(h, 150), MAXI(dip(h, 84), width / 4));
 }
 
 static void layout_pages(void)
@@ -1500,9 +1528,10 @@ static void layout_pages(void)
     RECT r;
     GetClientRect(S.dlg, &r);
     int w = r.right, ht = r.bottom, nav = rail_width(S.dlg, w);
-    int row = MINI(dip(S.dlg, 39), MAXI(1, (ht - dip(S.dlg, 12)) / PG_COUNT));
+    int inset = dip(S.dlg, 10), top = dip(S.dlg, 17), gap = dip(S.dlg, 3);
+    int row = MINI(dip(S.dlg, 36), MAXI(1, (ht - top - inset) / PG_COUNT - gap));
     for (int i = 0; i < PG_COUNT; i++)
-        SetWindowPos(S.nav[i], NULL, dip(S.dlg, 6), dip(S.dlg, 6) + i * row, nav - dip(S.dlg, 12), row,
+        SetWindowPos(S.nav[i], NULL, inset, top + i * (row + gap), MAXI(1, nav - 2 * inset), row,
                      SWP_NOZORDER | SWP_NOACTIVATE);
     int body = MAXI(1, w - nav);
     int gutter = GetSystemMetricsForDpi(SM_CXVSCROLL, GetDpiForWindow(S.dlg));
@@ -1742,7 +1771,7 @@ static INT_PTR CALLBACK main_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
         SendMessageW(h, WM_SETICON, ICON_SMALL, (LPARAM)LoadIconW(S.inst, MAKEINTRESOURCEW(IDI_APP)));
         config_path(S.ini_path, COUNTOF(S.ini_path));
         for (int i = 0; i < PG_COUNT; i++) {
-            HWND b = CreateWindowW(L"Button", g_tr[kTabLabels[i]], WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW,
+            HWND b = CreateWindowW(L"Button", g_tr[kNavLabels[i]], WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW,
                                    0, 0, 0, 0, h, (HMENU)(INT_PTR)(PREF_NAV + i), S.inst, NULL);
             S.nav[i] = b;
             if (S.subclass)
@@ -1832,6 +1861,8 @@ static INT_PTR CALLBACK main_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
         style.glyphs = NULL;
         if (style.field_brush)
             DeleteObject(style.field_brush);
+        if (style.card_brush)
+            DeleteObject(style.card_brush);
         if (style.paper_brush)
             DeleteObject(style.paper_brush);
         if (style.rail_brush)

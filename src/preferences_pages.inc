@@ -21,7 +21,7 @@ static const int builtin_labels[] = {
 };
 typedef struct {
     HWND page;
-    int x, y, w, gap, serial;
+    int x, y, w, gap, serial, which, card_top;
     bool create;
     HDC measure_dc;
 } Flow;
@@ -86,6 +86,8 @@ static HWND widget(Flow *f, int id, int kind, const WCHAR *text, int x, int y, i
     }
     if (!h)
         return NULL;
+    if (fresh && f->card_top >= 0)
+        SetPropW(h, kPrefCard, (HANDLE)1);
     SendMessageW(h, WM_SETFONT,
                  (WPARAM)(kind == ROW_TITLE  ? style.title
                           : kind == ROW_HEAD ? style.heading
@@ -130,10 +132,35 @@ static void full(Flow *f, int id, int kind, const WCHAR *text, int minheight)
     widget(f, id, kind, text, f->x, f->y, span, height);
     f->y += height + f->gap;
 }
+static void begin_card(Flow *f)
+{
+    int inset = dip(f->page, 14);
+    f->card_top = f->y;
+    f->x += inset;
+    f->w = MAXI(1, f->w - 2 * inset);
+    f->y += dip(f->page, 9);
+}
+static void end_card(Flow *f)
+{
+    if (f->card_top < 0)
+        return;
+    int inset = dip(f->page, 14);
+    f->x -= inset;
+    f->w += 2 * inset;
+    int bottom = f->y + dip(f->page, 8) - f->gap;
+    int i = S.groups[f->which].count;
+    if (i < COUNTOF(S.groups[f->which].card)) {
+        S.groups[f->which].card[i] = (RECT){f->x, f->card_top, f->x + f->w, bottom};
+        S.groups[f->which].count++;
+    }
+    f->card_top = -1;
+    f->y = bottom + dip(f->page, 15);
+}
 static void head(Flow *f, const WCHAR *text)
 {
-    f->y += dip(f->page, 12);
-    full(f, 0, ROW_HEAD, text, 22);
+    end_card(f);
+    full(f, 0, ROW_HEAD, text, 20);
+    begin_card(f);
 }
 static int text_width(Flow *f, const WCHAR *text, HFONT font)
 {
@@ -162,18 +189,23 @@ static void full_help(Flow *f, int id, int kind, const WCHAR *label, int height,
 }
 static void head_help(Flow *f, const WCHAR *label, int hint)
 {
-    f->y += dip(f->page, 12);
-    full_help(f, 0, ROW_HEAD, label, 26, hint);
+    end_card(f);
+    full_help(f, 0, ROW_HEAD, label, 22, hint);
+    begin_card(f);
 }
 /* Labels and controls use one grid. Long translations can wrap without
  * pushing a shortcut's value onto a different row. */
+static int field_column(Flow *f)
+{
+    return MINI(f->w * 46 / 100, dip(f->page, 230));
+}
 static void pair_row(Flow *f, int label, int label_kind, const WCHAR *text, int id, int kind, const WCHAR *value)
 {
     HWND p = f->page;
-    int gap = dip(p, 12), split = MINI(f->w * 46 / 100, dip(p, 230));
+    int gap = dip(p, 12), split = field_column(f);
     int inset = label_kind == ROW_CHECK ? button_text_inset(p, true) : 0;
     int h = MAXI(dip(p, 31), measured(f, text, MAXI(1, split - gap - inset), style.body) + dip(p, 6));
-    int field = MINI(f->w - split, dip(p, kind == ROW_KEY ? 220 : 370));
+    int field = kind == ROW_KEY ? MINI(f->w - split, dip(p, 220)) : f->w - split;
     int pad = kind == ROW_EDIT ? dip(p, 3) : 0;   /* its text sits centred, not at the top */
     widget(f, label, label_kind, text, f->x, f->y + (label_kind == ROW_TEXT ? dip(p, 4) : 0), split - gap, h);
     widget(f, id, kind, value, f->x + split, f->y + pad, field, h - pad * 2);
@@ -240,10 +272,13 @@ static void choices(Flow *f, int first, const WCHAR *left, int second, const WCH
 static int compose_page(int which, int width, bool create)
 {
     HWND p = S.page[which];
-    int pad = dip(p, width < dip(p, 370) ? 14 : 26);
-    Flow flow = {p, pad, dip(p, 18), MAXI(1, MINI(width - 2 * pad, dip(p, 810))), dip(p, 5), 0, create, GetDC(p)},
+    int pad = dip(p, width < dip(p, 370) ? 14 : 25);
+    int body = MAXI(1, MINI(width - 2 * pad, dip(p, 760)));
+    S.groups[which].count = 0;
+    Flow flow = {p, (width - body) / 2, dip(p, 18), body, dip(p, 5), 0, which, -1, create, GetDC(p)},
          *f = &flow;
-    full(f, PREF_TITLE, ROW_TITLE, g_tr[kTabLabels[which]], 36);
+    full(f, PREF_TITLE, ROW_TITLE, g_tr[kTabLabels[which]], 41);
+    f->y += dip(p, 5);
     switch (which) {
     case PG_GENERAL:
         head(f, T(P_INTERFACE));
@@ -263,6 +298,7 @@ static int compose_page(int which, int width, bool create)
         action_pair(f, IDC_OPEN_DIR, T(G_OPEN_DIR), IDC_OPEN_INI, T(G_OPEN_INI));
         break;
     case PG_CAPTURE:
+        begin_card(f);
         path_row(f, P_SAVE_LABEL, T(C_SAVE_DIR), IDC_SAVE_DIR, PREF_SCREEN_APPLY, IDC_SAVE_PICK);
         full(f, IDC_ALSO_SAVE, ROW_CHECK, T(C_ALSO_SAVE), 32);
         head(f, T(C_FILES_GROUP));
@@ -277,6 +313,7 @@ static int compose_page(int which, int width, bool create)
         choices(f, IDC_DXGI, T(C_DXGI), IDC_GDI, T(C_GDI));
         break;
     case PG_PIN:
+        begin_card(f);
         full(f, IDC_PIN_TOP, ROW_CHECK, T(G_PIN_TOP), 34);
         full(f, IDC_PIN_TEXT, ROW_CHECK, T(G_PIN_TEXT), 34);
         break;
@@ -287,20 +324,29 @@ static int compose_page(int which, int width, bool create)
         full(f, PREF_PICK_KEYS, ROW_ACTION, T(P_PICK_KEYS), 32);
         break;
     case PG_AI: {
-        HWND p = f->page;
-        int gap = dip(p, 12), split = MINI(f->w * 46 / 100, dip(p, 230));
-        int field = MINI(f->w - split, dip(p, 370)), h = dip(p, 31);
         head_help(f, T(AI_GROUP), S_AI_NOTE);
         pair(f, PREF_AI_URL_LABEL, T(AI_URL_LABEL), PREF_AI_URL, ROW_EDIT, NULL);
         pair(f, PREF_AI_MODEL_LABEL, T(AI_MODEL_LABEL), PREF_AI_MODEL, ROW_EDIT, NULL);
         pair(f, PREF_AI_KEY_LABEL, T(AI_KEY_LABEL), PREF_AI_KEY, ROW_EDIT, NULL);
-        /* Apply lines up with the fields, so the button reads as theirs. */
-        widget(f, PREF_AI_APPLY, ROW_ACTION, T(P_APPLY), f->x + split, f->y + dip(p, 2),
-               field, h - dip(p, 4));
-        f->y += h + f->gap;
-        (void)gap;
-        full(f, PREF_AI_STATUS, ROW_TEXT, T(AI_STATUS_NONE), 24);
-        full(f, PREF_AI_NOTE, ROW_TEXT, T(AI_NOTE), 64);
+        int h = dip(p, 32);
+        int button = MINI(f->w, MAXI(action_width(f, T(P_APPLY)),
+                                    text_width(f, T(P_APPLY), style.heading) + dip(p, 28)));
+        int status_width = f->w - button - dip(p, 12);
+        bool stack = status_width < dip(p, 180);
+        if (stack)
+            status_width = f->w;
+        int text_height = MAXI(measured(f, T(AI_STATUS_NONE), status_width, style.body),
+                               measured(f, T(AI_STATUS_OK), status_width, style.body)) + dip(p, 2);
+        int row = MAXI(h, text_height);
+        widget(f, PREF_AI_STATUS, ROW_TEXT, T(AI_STATUS_NONE), f->x,
+               f->y + (stack ? 0 : (row - text_height) / 2), status_width, text_height);
+        if (stack)
+            f->y += text_height + f->gap;
+        widget(f, PREF_AI_APPLY, ROW_ACTION, T(P_APPLY), f->x + f->w - button,
+               f->y + (stack ? 0 : (row - h) / 2), button, h);
+        f->y += (stack ? h : row) + f->gap;
+        end_card(f);
+        full(f, PREF_AI_NOTE, ROW_TEXT, T(AI_NOTE), 20);
         break;
     }
     case PG_HOTKEYS:
@@ -328,6 +374,7 @@ static int compose_page(int which, int width, bool create)
         }
         break;
     case PG_OCR:
+        begin_card(f);
         full_help(f, IDC_O_STATE, ROW_TEXT, S.ocr_state, 28, SNIPLITE_PORTABLE ? S_P_OCR_PORTABLE : S_O_HINT);
         if (SNIPLITE_PORTABLE) {
             break;
@@ -337,6 +384,7 @@ static int compose_page(int which, int width, bool create)
         full(f, IDC_O_STATUS, ROW_TEXT, NULL, 30);
         break;
     case PG_UPDATE: {
+        begin_card(f);
         WCHAR version[128];
         wsprintfW(version, T(U_VERSION), SNIPLITE_VERSION);
         full_help(f, IDC_U_VERSION, ROW_TEXT, version, 28, SNIPLITE_PORTABLE ? S_P_UPDATE_PORTABLE : S_U_HINT);
@@ -349,6 +397,7 @@ static int compose_page(int which, int width, bool create)
         break;
     }
     case PG_ABOUT:
+        begin_card(f);
         full_help(f, IDC_VERSION, ROW_TEXT,
                   SNIPLITE_PORTABLE ? SNIPLITE_PRODUCT L" " SNIPLITE_VERSION L" portable"
                                     : SNIPLITE_PRODUCT L" " SNIPLITE_VERSION,
@@ -358,11 +407,13 @@ static int compose_page(int which, int width, bool create)
         full(f, IDC_PROJECT, ROW_ACTION, T(P_GITHUB), 32);
         break;
     }
+    end_card(f);
     if (which != PG_ABOUT && which != PG_OCR && !(which == PG_UPDATE && SNIPLITE_PORTABLE)) {
-        f->y += dip(p, 18);
-        full(f, IDC_DEFAULTS, ROW_ACTION, T(DEFAULTS), 30);
+        int w = MINI(f->w, action_width(f, T(DEFAULTS))), h = dip(p, 28);
+        widget(f, IDC_DEFAULTS, ROW_ACTION, T(DEFAULTS), f->x + f->w - w, f->y, w, h);
+        f->y += h;
     }
     if (f->measure_dc)
         ReleaseDC(p, f->measure_dc);
-    return f->y + pad;
+    return f->y + dip(p, 12);
 }

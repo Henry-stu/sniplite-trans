@@ -38,7 +38,8 @@ enum {
 };
 static struct {
     COLORREF paper, rail, ink, muted, field, selected;
-    HBRUSH paper_brush, rail_brush, field_brush;
+    COLORREF card, border, accent, accent_ink, selected_ink;
+    HBRUSH paper_brush, rail_brush, field_brush, card_brush;
     BYTE *glyphs;
     int glyph_size, mark_size;
     BYTE *marks;
@@ -53,6 +54,14 @@ static struct {
     double last_ink;
     bool motion, high;
 } style;
+
+static const WCHAR kPrefCard[] = L"sniplite-trans.preferences.card";
+
+static COLORREF pref_surface(HWND control)
+{
+    HWND parent = GetParent(control);
+    return GetPropW(control, kPrefCard) || (parent && GetPropW(parent, kPrefCard)) ? style.card : style.paper;
+}
 
 static int dip(HWND h, int value)
 {
@@ -85,19 +94,27 @@ static void pref_palette(void)
                         L"AppsUseLightTheme", RRF_RT_REG_DWORD, NULL, &light, &n))
             dark = !light;
     }
-    style.paper = style.high ? GetSysColor(COLOR_WINDOW) : dark ? RGB(34, 35, 35) : RGB(255, 255, 255);
-    style.rail = style.high ? GetSysColor(COLOR_BTNFACE) : dark ? RGB(27, 28, 28) : RGB(244, 245, 244);
-    style.ink = style.high ? GetSysColor(COLOR_WINDOWTEXT) : dark ? RGB(238, 239, 238) : RGB(32, 34, 33);
-    style.muted = style.high ? GetSysColor(COLOR_GRAYTEXT) : tone(style.paper, style.ink, 171);
-    style.field = tone(style.paper, style.ink, 16);
-    style.selected = style.high ? GetSysColor(COLOR_HIGHLIGHT) : tone(style.rail, style.ink, 25);
+    style.paper = style.high ? GetSysColor(COLOR_WINDOW) : dark ? RGB(22, 25, 30) : RGB(244, 246, 250);
+    style.rail = style.high ? GetSysColor(COLOR_BTNFACE) : dark ? RGB(16, 19, 24) : RGB(234, 239, 247);
+    style.card = style.high ? style.paper : dark ? RGB(31, 36, 44) : RGB(255, 255, 255);
+    style.ink = style.high ? GetSysColor(COLOR_WINDOWTEXT) : dark ? RGB(241, 245, 250) : RGB(26, 36, 52);
+    style.muted = style.high ? GetSysColor(COLOR_GRAYTEXT) : dark ? RGB(162, 174, 191) : RGB(82, 99, 121);
+    style.field = style.high ? style.paper : dark ? RGB(23, 28, 36) : RGB(247, 249, 253);
+    style.border = style.high ? style.ink : dark ? RGB(54, 65, 81) : RGB(217, 225, 237);
+    style.accent = style.high ? GetSysColor(COLOR_HIGHLIGHT) : dark ? RGB(124, 188, 255) : RGB(30, 97, 185);
+    style.accent_ink = style.high ? GetSysColor(COLOR_HIGHLIGHTTEXT) : dark ? RGB(14, 32, 56) : RGB(255, 255, 255);
+    style.selected = style.high ? style.accent : dark ? RGB(33, 52, 76) : RGB(215, 230, 251);
+    style.selected_ink = style.high ? style.accent_ink : dark ? RGB(186, 219, 255) : RGB(23, 72, 139);
     if (style.paper_brush)
         DeleteObject(style.paper_brush);
     if (style.rail_brush)
         DeleteObject(style.rail_brush);
     if (style.field_brush)
         DeleteObject(style.field_brush);
-    style.field_brush = CreateSolidBrush(style.high ? GetSysColor(COLOR_WINDOW) : style.field);
+    if (style.card_brush)
+        DeleteObject(style.card_brush);
+    style.field_brush = CreateSolidBrush(style.field);
+    style.card_brush = CreateSolidBrush(style.card);
     style.paper_brush = CreateSolidBrush(style.paper);
     style.rail_brush = CreateSolidBrush(style.rail);
     BOOL use_dark = dark && !style.high;
@@ -119,7 +136,7 @@ static void pref_fonts(HWND h)
     if (style.heading)
         DeleteObject(style.heading);
     style.heading = CreateFontIndirectW(&lf);
-    lf.lfHeight = -dip(h, 23);
+    lf.lfHeight = -dip(h, 26);
     if (style.title)
         DeleteObject(style.title);
     style.title = CreateFontIndirectW(&lf);
@@ -131,6 +148,18 @@ static void shape(HDC dc, RECT r, int radius, COLORREF color)
     RoundRect(dc, r.left, r.top, r.right + 1, r.bottom + 1, radius, radius);
     SelectObject(dc, brush);
     SelectObject(dc, pen);
+}
+static void pref_box(HWND h, HDC dc, RECT r, COLORREF fill, COLORREF stroke, int round)
+{
+    shape(dc, r, dip(h, round), stroke);
+    InflateRect(&r, -dip(h, 1), -dip(h, 1));
+    if (r.right > r.left && r.bottom > r.top)
+        shape(dc, r, dip(h, round - 2), fill);
+}
+
+static bool primary_action(int id)
+{
+    return id == PREF_AI_APPLY || id == PREF_SCREEN_APPLY || id == PREF_APPS_APPLY || id == IDC_O_INSTALL;
 }
 static void start_wave(HWND h, int x, int y)
 {
@@ -423,12 +452,14 @@ static void draw_pref_button(HWND h, HDC dc)
     bool enabled = IsWindowEnabled(h);
     RECT r;
     GetClientRect(h, &r);
-    FillRect(dc, &r, nav ? style.rail_brush : style.paper_brush);
+    COLORREF surface = nav ? style.rail : pref_surface(h);
+    SetDCBrushColor(dc, surface);
+    FillRect(dc, &r, GetStockObject(DC_BRUSH));
     if (id >= PREF_HELP && id < PREF_HELP + S_COUNT) {
         bool focus = GetFocus() == h && !(SendMessageW(h, WM_QUERYUISTATE, 0, 0) & UISF_HIDEFOCUS);
         bool hot = style.hover == h || focus;
-        COLORREF bg = hot ? style.selected : style.paper;
-        COLORREF fg = hot ? (style.high ? GetSysColor(COLOR_HIGHLIGHTTEXT) : style.ink)
+        COLORREF bg = hot ? style.selected : surface;
+        COLORREF fg = hot ? style.selected_ink
                           : (style.high ? style.ink : style.muted);
         RECT face = r;
         InflateRect(&face, -dip(h, 1), -dip(h, 1));
@@ -442,17 +473,25 @@ static void draw_pref_button(HWND h, HDC dc)
             DrawFocusRect(dc, &r);
         return;
     }
-    COLORREF fg = enabled ? style.ink : style.muted, bg = nav ? style.rail : check ? style.paper : style.field;
+    bool primary = enabled && primary_action(id);
+    bool quiet = id == IDC_DEFAULTS;
+    COLORREF fg = enabled && !quiet ? style.ink : style.muted;
+    COLORREF bg = nav || check || quiet ? surface : style.field;
     if (sel) {
         bg = style.selected;
-        if (style.high)
-            fg = GetSysColor(COLOR_HIGHLIGHTTEXT);
+        fg = style.selected_ink;
+    } else if (primary) {
+        bg = style.hover == h && !style.high ? tone(style.accent, style.accent_ink, 20) : style.accent;
+        fg = style.accent_ink;
     } else if (h == style.hover && enabled)
         bg = tone(bg, fg, 14);
     RECT face = r;
     InflateRect(&face, -dip(h, 1), -dip(h, 1));
-    shape(dc, face, dip(h, 12), bg);
-    HFONT font = sel ? style.heading : style.body;
+    if (nav || check || primary || quiet)
+        shape(dc, face, dip(h, 10), bg);
+    else
+        pref_box(h, dc, face, bg, style.border, 9);
+    HFONT font = sel || primary ? style.heading : style.body;
     HGDIOBJ orig = SelectObject(dc, font);
     SetBkMode(dc, TRANSPARENT);
     SetTextColor(dc, fg);
@@ -461,24 +500,33 @@ static void draw_pref_button(HWND h, HDC dc)
     RECT txt = face;
     int left = dip(h, 10);
     ink_wave(h, dc, face, bg);
+    if (sel && !style.high) {
+        RECT marker = {face.left, face.top + dip(h, 8), face.left + dip(h, 3), face.bottom - dip(h, 8)};
+        shape(dc, marker, dip(h, 3), style.accent);
+    }
     if (nav && r.right >= dip(h, 106)) {
         RECT glyph = {left, face.top, left + dip(h, 19), face.bottom};
         pref_icon(dc, id - PREF_NAV, glyph, fg, bg);
-        left += dip(h, 27);
+        left += dip(h, 25);
     }
     if (check) {
         int side = dip(h, 16), top = (r.bottom - side) / 2;
         RECT mark = {left, top, left + side, top + side};
-        selection_mark(dc, mark, type == BS_AUTORADIOBUTTON, checked, fg, bg);
+        selection_mark(dc, mark, type == BS_AUTORADIOBUTTON, checked,
+                       checked && enabled ? style.accent : fg, bg);
         left += side + dip(h, 8);
     }
     txt.left += left;
-    txt.right -= dip(h, check ? 2 : 8);
-    UINT flags = DT_NOPREFIX | DT_WORDBREAK | (nav || check ? DT_LEFT : DT_CENTER);
-    RECT tm = txt;
-    DrawTextW(dc, text, -1, &tm, flags | DT_CALCRECT);
-    txt.top += MAXI(0, (txt.bottom - txt.top - (tm.bottom - tm.top)) / 2);
-    DrawTextW(dc, text, -1, &txt, flags);
+    txt.right -= dip(h, nav ? 4 : check ? 2 : 8);
+    if (nav) {
+        DrawTextW(dc, text, -1, &txt, DT_NOPREFIX | DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS);
+    } else {
+        UINT flags = DT_NOPREFIX | DT_WORDBREAK | (check ? DT_LEFT : DT_CENTER);
+        RECT tm = txt;
+        DrawTextW(dc, text, -1, &tm, flags | DT_CALCRECT);
+        txt.top += MAXI(0, (txt.bottom - txt.top - (tm.bottom - tm.top)) / 2);
+        DrawTextW(dc, text, -1, &txt, flags);
+    }
     if (GetFocus() == h && !(SendMessageW(h, WM_QUERYUISTATE, 0, 0) & UISF_HIDEFOCUS)) {
         InflateRect(&face, -2, -2);
         DrawFocusRect(dc, &face);
@@ -603,7 +651,7 @@ static void combo_row(HWND h, HDC dc, RECT r, int index, UINT state)
 {
     bool selected = !!(state & ODS_SELECTED), enabled = IsWindowEnabled(h);
     COLORREF bg = selected ? style.selected : style.paper;
-    COLORREF fg = !enabled ? style.muted : selected && style.high ? GetSysColor(COLOR_HIGHLIGHTTEXT) : style.ink;
+    COLORREF fg = !enabled ? style.muted : selected ? style.selected_ink : style.ink;
     SetDCBrushColor(dc, bg);
     FillRect(dc, &r, GetStockObject(DC_BRUSH));
     int len = (int)SendMessageW(h, CB_GETLBTEXTLEN, index, 0);
@@ -635,11 +683,12 @@ static void combo_face(HWND h, HDC dc)
 {
     RECT r;
     GetClientRect(h, &r);
-    FillRect(dc, &r, style.paper_brush);
+    SetDCBrushColor(dc, pref_surface(h));
+    FillRect(dc, &r, GetStockObject(DC_BRUSH));
     bool enabled = IsWindowEnabled(h);
     COLORREF bg = style.high ? GetSysColor(COLOR_WINDOW) : style.field;
     COLORREF fg = enabled ? style.ink : style.muted;
-    shape(dc, r, dip(h, 9), bg);
+    pref_box(h, dc, r, bg, GetFocus() == h ? style.accent : style.border, 9);
     WCHAR txt[256] = {0};
     HWND cover = GetDlgItem(h, PREF_COMBO_COVER);
     int cur = -1;
