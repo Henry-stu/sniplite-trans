@@ -17,6 +17,9 @@
 #include "ov_layout.inc"
 
 extern uint8_t O[];                     /* the capture's state (ov_layout.inc) */
+/* as many lines as the helper will ever send (ocr_ui.c: TR_MAX_LINES) */
+enum { TR_LINES_MAX = 64 };
+
 extern void canvas_cover_sel(int how);  /* ov_base.S: the canvas covers the selection */
 extern void refresh(void);              /* ov_paint.S: paint what changed */
 
@@ -78,32 +81,45 @@ static HFONT tr_font(int size)
                        CLEARTYPE_QUALITY, DEFAULT_PITCH, T(FONT));
 }
 
-/* One line: the old text is covered with the background around it, and the translation
- * is written in its place. */
-static void tr_line(Img *c, const RECT *cr, const RECT *r, const WCHAR *text, int len)
-{
-    RECT box = *r;
-    if (box.left < cr->left)
-        box.left = cr->left;
-    if (box.top < cr->top)
-        box.top = cr->top;
-    if (box.right > cr->right)
-        box.right = cr->right;
-    if (box.bottom > cr->bottom)
-        box.bottom = cr->bottom;
-    if (box.right <= box.left || box.bottom <= box.top)
-        return;
+/* A line of the answer: where its cover goes, the colour that cover is, and the words
+ * that replace the old ones. */
+typedef struct {
+    RECT box;
+    uint32_t bg;
+    const WCHAR *text;
+    int len;
+} TrLine;
 
-    uint32_t bg = tr_background(c, cr, r);
+/* The line's rectangle, clipped to the canvas. False when nothing is left of it. */
+static bool tr_box(const RECT *cr, const RECT *r, RECT *box)
+{
+    *box = *r;
+    if (box->left < cr->left)
+        box->left = cr->left;
+    if (box->top < cr->top)
+        box->top = cr->top;
+    if (box->right > cr->right)
+        box->right = cr->right;
+    if (box->bottom > cr->bottom)
+        box->bottom = cr->bottom;
+    return box->right > box->left && box->bottom > box->top;
+}
+
+/* Cover the old words with the paper around them. */
+static void tr_cover(Img *c, const RECT *box, uint32_t bg)
+{
     HBRUSH br = CreateSolidBrush(RGB((int)(bg >> 16 & 255), (int)(bg >> 8 & 255), (int)(bg & 255)));
     if (!br)
         return;
-    FillRect(c->dc, &box, br);
+    FillRect(c->dc, box, br);
     DeleteObject(br);
+}
 
-    /* the text, in the size of the old one: the box of a line of text is taller than
-     * its letters */
-    int size = (box.bottom - box.top) * 3 / 4;
+/* The translation, in the size of the line it replaces. A line's rectangle is taller
+ * than its letters, hence the three quarters. */
+static void tr_write(Img *c, const RECT *box, uint32_t bg, const WCHAR *text, int len)
+{
+    int size = (box->bottom - box->top) * 3 / 4;
     if (size < 8)
         size = 8;
     if (size > 400)
@@ -114,7 +130,7 @@ static void tr_line(Img *c, const RECT *cr, const RECT *r, const WCHAR *text, in
     HGDIOBJ old = SelectObject(c->dc, font);
     SIZE sz = {0, 0};
     GetTextExtentPoint32W(c->dc, text, len, &sz);
-    int room = box.right - box.left;
+    int room = box->right - box->left;
     if (sz.cx > room && sz.cx > 0) {
         /* too wide: smaller, but never so small that it cannot be read */
         int want = size * room / sz.cx;
@@ -136,7 +152,7 @@ static void tr_line(Img *c, const RECT *cr, const RECT *r, const WCHAR *text, in
     SetBkMode(c->dc, TRANSPARENT);
     int luma = (int)((bg >> 16 & 255) * 299 + (bg >> 8 & 255) * 587 + (bg & 255) * 114) / 1000;
     SetTextColor(c->dc, luma < 128 ? RGB(255, 255, 255) : RGB(24, 24, 24));
-    RECT t = box;
+    RECT t = *box;
     DrawTextW(c->dc, text, len, &t, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
     SelectObject(c->dc, old);
     DeleteObject(font);
@@ -159,8 +175,14 @@ void ov_tr_draw(const WCHAR *payload)
     RECT cr = *(RECT *)(O + OV_CRECT);
     SetViewportOrgEx(c->dc, -cr.left, -cr.top, NULL);
 
+    /* The lines are gathered first, then every cover is laid, then every word is
+     * written. Doing it a line at a time puts a tight neighbour's cover on top of the
+     * translation just written above it, which is what happens when lines nearly touch:
+     * the cover of line two lands inside the words of line one. Sampling each line's
+     * paper before any of it is covered keeps that colour true as well. */
+    TrLine lines[TR_LINES_MAX];
     int n = 0;
-    for (const WCHAR *p = payload; *p;) {
+    for (const WCHAR *p = payload; *p && n < TR_LINES_MAX;) {
         const WCHAR *eol = p;
         while (*eol && *eol != L'\x1E')
             eol++;
@@ -181,13 +203,20 @@ void ov_tr_draw(const WCHAR *payload)
             text = q + 1;
         int len = (int)(eol - text);
         RECT r = {sel.left + v[0], sel.top + v[1], sel.left + v[2], sel.top + v[3]};
-        if (len > 0 && r.right > r.left && r.bottom > r.top)
-            tr_line(c, &cr, &r, text, len);
-        n++;
+        if (len > 0 && r.right > r.left && r.bottom > r.top && tr_box(&cr, &r, &lines[n].box)) {
+            lines[n].bg = tr_background(c, &cr, &r);
+            lines[n].text = text;
+            lines[n].len = len;
+            n++;
+        }
         p = *eol ? eol + 1 : eol;
     }
     if (!n)
         return;
+    for (int i = 0; i < n; i++)
+        tr_cover(c, &lines[i].box, lines[i].bg);
+    for (int i = 0; i < n; i++)
+        tr_write(c, &lines[i].box, lines[i].bg, lines[i].text, lines[i].len);
 
     /* the canvas changed: it is painted again */
     (*(int32_t *)(O + OV_CANVAS_VER))++;
