@@ -124,11 +124,11 @@ static void full(Flow *f, int id, int kind, const WCHAR *text, int minheight)
         id = P_HEADING + f->serial++;
     int inside = kind == ROW_RADIO || kind == ROW_CHECK ? button_text_inset(p, true)
                : kind == ROW_ACTION ? button_text_inset(p, false) : 0;
-    int height = MAXI(dip(p, minheight),
-                      measured(f, text, f->w - inside, kind == ROW_TITLE ? style.title : style.body) + dip(p, 3));
     int span = kind == ROW_ACTION ? MINI(f->w, dip(p, 230)) : f->w;
-    if (kind == ROW_ACTION)
-        height = MAXI(height, measured(f, text, span - inside, style.body) + dip(p, 8));
+    HFONT font = kind == ROW_TITLE ? style.title
+                 : kind == ROW_ACTION && primary_action(id) ? style.heading : style.body;
+    int height = MAXI(dip(p, minheight),
+                      measured(f, text, span - inside, font) + dip(p, kind == ROW_ACTION ? 8 : 3));
     widget(f, id, kind, text, f->x, f->y, span, height);
     f->y += height + f->gap;
 }
@@ -215,17 +215,20 @@ static void pair(Flow *f, int label, const WCHAR *text, int id, int kind, const 
 {
     pair_row(f, label, ROW_TEXT, text, id, kind, value);
 }
-static int action_width(Flow *f, const WCHAR *label)
+static int action_width(Flow *f, int id, const WCHAR *label)
 {
-    return MAXI(dip(f->page, 64), text_width(f, label, style.body) + dip(f->page, 22));
+    int width = text_width(f, label, style.body);
+    if (primary_action(id))
+        width = MAXI(width, text_width(f, label, style.heading));
+    return MAXI(dip(f->page, 64), width + button_text_inset(f->page, false) + dip(f->page, 6));
 }
 static void path_row(Flow *f, int label, const WCHAR *caption, int field, int apply, int browse)
 {
     HWND p = f->page;
     int x = f->x, w = f->w, g = dip(p, 7), h = dip(p, 30);
-    int a = action_width(f, T(P_APPLY)), b = action_width(f, T(C_CHANGE));
+    int a = action_width(f, apply, T(P_APPLY)), b = action_width(f, browse, T(C_CHANGE));
     if (caption) {
-        int label_width = action_width(f, caption) - dip(p, 22);
+        int label_width = text_width(f, caption, style.body);
         if (w >= label_width + a + b + 3 * g + dip(p, 106)) {
             widget(f, label, ROW_TEXT, caption, x, f->y + dip(p, 4), label_width, h);
             x += label_width + g;
@@ -244,11 +247,22 @@ static void path_row(Flow *f, int label, const WCHAR *caption, int field, int ap
     widget(f, browse, ROW_ACTION, T(C_CHANGE), x + a + g, f->y, b, h);
     f->y += h + f->gap;
 }
-static void action_pair(Flow *f, int first, const WCHAR *one, int second, const WCHAR *two)
+static void action_pair(Flow *f, int first, const WCHAR *one, const WCHAR *alternate, int second, const WCHAR *two)
 {
-    int a = action_width(f, one), b = action_width(f, two), gap = dip(f->page, 8), h = dip(f->page, 31);
+    HWND p = f->page;
+    int a = action_width(f, first, one), b = action_width(f, second, two), gap = dip(p, 8), h = dip(p, 31);
+    if (alternate)
+        a = MAXI(a, action_width(f, first, alternate));
     if (a + b + gap > f->w) {
-        full(f, first, ROW_ACTION, one, 30);
+        a = MINI(a, f->w);
+        HFONT font = primary_action(first) ? style.heading : style.body;
+        int inside = button_text_inset(p, false);
+        int lines = measured(f, one, a - inside, font);
+        if (alternate)
+            lines = MAXI(lines, measured(f, alternate, a - inside, font));
+        h = MAXI(h, lines + dip(p, 8));
+        widget(f, first, ROW_ACTION, one, f->x, f->y, a, h);
+        f->y += h + f->gap;
         full(f, second, ROW_ACTION, two, 30);
         return;
     }
@@ -258,7 +272,7 @@ static void action_pair(Flow *f, int first, const WCHAR *one, int second, const 
 }
 static void choices(Flow *f, int first, const WCHAR *left, int second, const WCHAR *right)
 {
-    int a = action_width(f, left) + dip(f->page, 30), b = action_width(f, right) + dip(f->page, 30);
+    int a = action_width(f, 0, left) + dip(f->page, 30), b = action_width(f, 0, right) + dip(f->page, 30);
     int gap = dip(f->page, 10), h = dip(f->page, 32);
     if (a + b + gap > f->w) {
         full(f, first, ROW_RADIO, left, 32);
@@ -290,12 +304,12 @@ static int compose_page(int which, int width, bool create)
         full_help(f, IDC_OPEN_CAPTURE, ROW_CHECK, T(G_OPEN_CAPTURE), 32, S_G_OPEN_CAPTURE_NOTE);
         head_help(f, T(G_INI_GROUP), S_P_CONFIG_LOCATION);
         {
-            int button = action_width(f, T(C_CHANGE)), h = dip(p, 30);
+            int button = action_width(f, PREF_CONFIG_DIR, T(C_CHANGE)), h = dip(p, 30);
             widget(f, IDC_INI_PATH, ROW_TEXT, S.ini_path, f->x, f->y + dip(p, 5), f->w - button - f->gap, h);
             widget(f, PREF_CONFIG_DIR, ROW_ACTION, T(C_CHANGE), f->x + f->w - button, f->y, button, h);
             f->y += h + f->gap;
         }
-        action_pair(f, IDC_OPEN_DIR, T(G_OPEN_DIR), IDC_OPEN_INI, T(G_OPEN_INI));
+        action_pair(f, IDC_OPEN_DIR, T(G_OPEN_DIR), NULL, IDC_OPEN_INI, T(G_OPEN_INI));
         break;
     case PG_CAPTURE:
         begin_card(f);
@@ -329,8 +343,7 @@ static int compose_page(int which, int width, bool create)
         pair(f, PREF_AI_MODEL_LABEL, T(AI_MODEL_LABEL), PREF_AI_MODEL, ROW_EDIT, NULL);
         pair(f, PREF_AI_KEY_LABEL, T(AI_KEY_LABEL), PREF_AI_KEY, ROW_EDIT, NULL);
         int h = dip(p, 32);
-        int button = MINI(f->w, MAXI(action_width(f, T(P_APPLY)),
-                                    text_width(f, T(P_APPLY), style.heading) + dip(p, 28)));
+        int button = MINI(f->w, action_width(f, PREF_AI_APPLY, T(P_APPLY)));
         int status_width = f->w - button - dip(p, 12);
         bool stack = status_width < dip(p, 180);
         if (stack)
@@ -379,7 +392,7 @@ static int compose_page(int which, int width, bool create)
         if (SNIPLITE_PORTABLE) {
             break;
         }
-        action_pair(f, IDC_O_INSTALL, T(O_INSTALL_BTN), IDC_O_REMOVE, T(O_REMOVE_BTN));
+        action_pair(f, IDC_O_INSTALL, T(O_INSTALL_BTN), T(O_CANCEL_BTN), IDC_O_REMOVE, T(O_REMOVE_BTN));
         full(f, IDC_O_BAR, ROW_PROGRESS, NULL, 12);
         full(f, IDC_O_STATUS, ROW_TEXT, NULL, 30);
         break;
@@ -391,7 +404,7 @@ static int compose_page(int which, int width, bool create)
         if (SNIPLITE_PORTABLE) {
             break;
         }
-        action_pair(f, IDC_U_CHECK, T(U_CHECK_BTN), IDC_U_INSTALL, T(U_INSTALL_BTN));
+        action_pair(f, IDC_U_CHECK, T(U_CHECK_BTN), NULL, IDC_U_INSTALL, T(U_INSTALL_BTN));
         full(f, IDC_U_STATUS, ROW_TEXT, NULL, 44);
         full(f, IDC_U_AUTO, ROW_CHECK, T(U_AUTO), 32);
         break;
@@ -409,7 +422,7 @@ static int compose_page(int which, int width, bool create)
     }
     end_card(f);
     if (which != PG_ABOUT && which != PG_OCR && !(which == PG_UPDATE && SNIPLITE_PORTABLE)) {
-        int w = MINI(f->w, action_width(f, T(DEFAULTS))), h = dip(p, 28);
+        int w = MINI(f->w, action_width(f, IDC_DEFAULTS, T(DEFAULTS))), h = dip(p, 28);
         widget(f, IDC_DEFAULTS, ROW_ACTION, T(DEFAULTS), f->x + f->w - w, f->y, w, h);
         f->y += h;
     }
