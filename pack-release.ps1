@@ -24,15 +24,27 @@ $ver = (Select-String -Path 'src\common.h' -Pattern '#define\s+SNIPLITE_VERSION\
 if (-not $ver) { throw 'src\common.h 里找不到 SNIPLITE_VERSION' }
 
 $exe = 'build\sniplite-trans.exe'
-if (-not (Test-Path $exe)) { throw 'build\sniplite-trans.exe 不存在：先运行 build.bat' }
+$cli = 'build\sniplite-trans.com'
+if (!(Test-Path $exe) -or !(Test-Path $cli)) { throw '构建产物不完整：先运行 build.bat' }
 
 $dist = Join-Path $root 'dist'
 $stage = Join-Path $dist $AppName
-if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
+if (Test-Path -LiteralPath $stage) {
+    $parent = Get-Item -LiteralPath $dist
+    $old = Get-Item -LiteralPath $stage
+    if (!$old.PSIsContainer -or ($parent.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+        $old.FullName -ne [IO.Path]::GetFullPath($stage) -or
+        ($old.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+        throw "无法清理打包目录 $stage"
+    }
+    Remove-Item -LiteralPath $old.FullName -Recurse -Force
+}
 New-Item -ItemType Directory -Path $stage -Force | Out-Null
 
 # ---- 必带：程序本体 + 许可与说明（MIT 要求随二进制附带许可声明）----
 Copy-Item $exe $stage
+Copy-Item $cli $stage
+Copy-Item 'install.ps1' $stage
 Copy-Item 'LICENSE' $stage
 Copy-Item 'FORK.md' $stage
 
@@ -43,7 +55,7 @@ if ($WithOcr) {
     Copy-Item $ocrSrc (Join-Path $stage 'ocr') -Recurse
 }
 
-# ---- 不放 sniplite.ini：首次运行会自己生成，覆盖升级时用户配置不会被冲掉 ----
+# ---- 不带 sniplite-trans.ini：由程序创建和维护，安装包只提供发行文件 ----
 
 $zip = Join-Path $dist "$AppName-$ver.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
@@ -63,3 +75,4 @@ Write-Host "压缩包   : dist\$AppName-$ver.zip  ($zipKb KB)"
 Write-Host ""
 Write-Host "提示：压缩包里自带 $AppName\ 这一层，用户解压到任何位置都只会多出一个同名文件夹，"
 Write-Host "      不会和已有文件混在一起。升级时把新包里的文件覆盖进旧文件夹即可，配置不受影响。"
+Write-Host "      想装到默认位置，可在解压后的文件夹里运行 .\install.ps1。"

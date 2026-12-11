@@ -3236,6 +3236,8 @@ static int daemon_main(HINSTANCE inst, int argc, WCHAR **argv, bool from_cli, in
     config_path(ini, COUNTOF(ini));
     bool fresh = GetFileAttributesW(ini) == INVALID_FILE_ATTRIBUTES;
     config_load(&c);
+    if (fresh && ini[0])
+        config_create(&c);
     if (!SNIPLITE_PORTABLE) {
         if (fresh)
             autostart_set(true);   /* a newly downloaded copy starts with Windows */

@@ -215,6 +215,7 @@ sniplite-trans.exe   517,120 → 约 465 KB（−52 KB，−10%）
 ```
 sniplite-trans\
 ├─ sniplite-trans.exe   主程序（单文件，不依赖运行库）
+├─ sniplite-trans.com   从 PowerShell 或 CMD 使用的命令行入口
 ├─ sniplite-trans.ini   首次运行时生成：配置 + 加密后的 API Key
 ├─ ocr\             OCR 模块（约 23 MB，第一次用识别/翻译时按需下载）
 ├─ LICENSE          MIT 许可（分发时必须随附）
@@ -223,6 +224,12 @@ sniplite-trans\
 
 几条约定，都是为了不给你添麻烦：
 
+- **默认安装位置。** 将发布 ZIP 解压后，在解压出的 `sniplite-trans` 文件夹中用 PowerShell
+  运行 `.\install.ps1`，然后打开脚本提示的 `sniplite-trans.exe`。默认安装到 `D:\sniplite-trans`。
+  没有 D 盘，或首次安装时该位置无法写入，就使用 `%LOCALAPPDATA%\Programs\sniplite-trans`。
+  也可运行 `.\install.ps1 -Destination 'E:\Tools\sniplite-trans'` 指定目录。
+- **安装和升级保留个人数据。** 关闭目标目录中运行的程序后，用解压的新包再次运行安装脚本即可。
+  已有的 INI、备份和 OCR 模块继续沿用。曾在首选项里指定其他配置目录的用户会继续使用其指定位置。
 - **文件夹名就是软件名。** 发布包（`pack-release.ps1` 打的 zip）自带这一层，
   解压到桌面、`D:\Tools` 或任何地方，都只会多出一个 `sniplite-trans` 文件夹，
   不会把文件散落一地，也不会覆盖同目录下已有的东西。
