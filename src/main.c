@@ -1289,8 +1289,7 @@ static int cmd_run(int argc, WCHAR **argv, const WCHAR *cwd, HWND reply, Str *ou
         return EXIT_OK;
     }
     if (arg_eq(c, L"_trans")) { /* from the helper: the lines of the picture, with their translations */
-        ocr_translated(argc > 1 ? argv[1] : NULL);
-        return EXIT_OK;
+        return argc == 3 && ocr_translated(argv[1], argv[2]) ? EXIT_OK : EXIT_NOTHING;
     }
     /* sniplite-trans was started while it runs (_again), or `settings`; `settings update`, `settings ocr`,
      * `settings about`: on that tab */

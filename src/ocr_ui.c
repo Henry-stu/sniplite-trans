@@ -51,7 +51,8 @@ typedef struct {
     int32_t w, h;   /* the picture */
     uint64_t map;   /* its file mapping, a handle of the helper's own */
     RECT at;        /* what it shows, on the screen: the panel goes beside it, a notice into its middle */
-    uint64_t owner; /* OP_PANEL: the window the panel belongs to */
+    uint64_t owner; /* the window the panel belongs to */
+    uint32_t request; /* OP_TRANS: identifies the reply */
 } Wire;
 
 /* ---- the background program's side ------------------------------------------------- */
@@ -78,6 +79,7 @@ static struct {
     RECT sent;         /* the selection the panel was last given */
     uint32_t sent_rot; /* its rotation version */
     bool seen;         /* the panel has been on the screen */
+    bool translation;  /* a result for a fixed selection, not a live OCR preview */
     int then;          /* a text capture waits for its selection: 1 show the text, 2 copy it */
 } H;
 
@@ -186,9 +188,9 @@ typedef struct {
     bool rotated;
 } Pic;
 
-static bool job_send(uint32_t op, const Pic *pic, const RECT *at, HWND owner)
+static bool job_send_request(uint32_t op, const Pic *pic, const RECT *at, HWND owner, uint32_t request)
 {
-    Wire wire = {op, 0, 0, 0, {0, 0, 0, 0}, (uint64_t)(UINT_PTR)owner};
+    Wire wire = {.op = op, .owner = (uint64_t)(UINT_PTR)owner, .request = request};
     HANDLE map = NULL;
     if (at)
         wire.at = *at;
@@ -250,6 +252,11 @@ static bool job_send(uint32_t op, const Pic *pic, const RECT *at, HWND owner)
     return ok;
 }
 
+static bool job_send(uint32_t op, const Pic *pic, const RECT *at, HWND owner)
+{
+    return job_send_request(op, pic, at, owner, 0);
+}
+
 /* false once the panel was closed from its own side (Esc, its copy button) */
 static bool panel_alive(void)
 {
@@ -266,6 +273,7 @@ void ocr_hide(void)
         return;
     ocr_panel_on = 0;
     H.then = 0;
+    H.translation = false;
     job_send(OP_HIDE, NULL, NULL, NULL);
 }
 
@@ -297,6 +305,15 @@ void ocr_follow(void)
     }
     RECT sel = *OV_RC(OV_SEL);
     uint32_t rver = ov_rot_ver();
+    if (H.translation) {
+        if (!rect_eq(&sel, &H.sent) || rver != H.sent_rot)
+            ocr_hide();
+        else if (!panel_alive()) {
+            ocr_panel_on = 0;
+            H.translation = false;
+        }
+        return;
+    }
     if (OV_I32(OV_DRAG) != DR_NONE || (rect_eq(&sel, &H.sent) && rver == H.sent_rot))
         return; /* still being dragged, or read already */
     if (!panel_alive()) {
@@ -342,6 +359,7 @@ void ocr_panel(void)
     memset(&H.sent, 0, sizeof H.sent);
     H.sent_rot = 0;
     H.seen = false;
+    H.translation = false;
     ocr_panel_on = 1;
     ocr_follow();
     capture_note(END_TEXT, NULL, true);
@@ -359,6 +377,8 @@ void ocr_copy(void)
  * on its way. */
 static struct {
     RECT sel;
+    uint32_t request, rotation;
+    int32_t session;
     bool busy;
 } TRN;
 
@@ -368,6 +388,13 @@ void ocr_translate(void)
 {
     if (OV_I32(OV_PHASE) != PH_EDIT || OV_I32(OV_DRAG) != DR_NONE)
         return;
+    if (TRN.busy) {
+        AcquireSRWLockShared(&H.lock);
+        bool running = H.proc && WaitForSingleObject(H.proc, 0) == WAIT_TIMEOUT;
+        ReleaseSRWLockShared(&H.lock);
+        if (running)
+            return;
+    }
     if (!module_there())
         return;
     if (!ai_configured()) {  /* nothing to send to: offer the Preferences page */
@@ -379,19 +406,32 @@ void ocr_translate(void)
     RECT at;
     Pic pic = selection(&at);
     TRN.sel = *OV_RC(OV_SEL);
-    if (job_send(OP_TRANS, &pic, &at, *(HWND *)(O + OV_HWND)))
-        TRN.busy = true;
+    TRN.session = OV_I32(OV_SESSION);
+    TRN.rotation = ov_rot_ver();
+    TRN.request++;
+    TRN.busy = job_send_request(OP_TRANS, &pic, &at, *(HWND *)(O + OV_HWND), TRN.request);
 }
 
 /* The helper's answer: the lines of the picture, with their translations. */
-void ocr_translated(const WCHAR *payload)
+bool ocr_translated(const WCHAR *request, const WCHAR *payload)
 {
+    WCHAR expected[16];
+    wsprintfW(expected, L"%u", (unsigned)TRN.request);
+    if (!TRN.busy || lstrcmpW(request, expected))
+        return false;
     TRN.busy = false;
-    if (!payload || !*payload)
-        return;
-    if (!rect_eq(&TRN.sel, OV_RC(OV_SEL)))
-        return; /* the selection moved: the lines are of another place */
+    if (!payload || !*payload || !ov_active() || OV_I32(OV_PHASE) != PH_EDIT ||
+        OV_I32(OV_DRAG) != DR_NONE || TRN.session != OV_I32(OV_SESSION) ||
+        TRN.rotation != ov_rot_ver() || !rect_eq(&TRN.sel, OV_RC(OV_SEL)))
+        return false;
+    H.sent = TRN.sel;
+    H.sent_rot = TRN.rotation;
+    H.seen = false;
+    H.then = 0;
+    H.translation = true;
+    ocr_panel_on = 1;
     ov_tr_draw(payload);
+    return true;
 }
 
 void ocr_then(int mode)
@@ -503,6 +543,7 @@ static struct {
     Str tr_text;     /* what it gave, and what it was asked about */
     Str tr_src;
     bool show_tr;    /* the panel shows the translation, not the text */
+    bool picture_result; /* this text belongs to an image translation that can still be saved */
     bool tr_busy;    /* the call is out */
     bool pic_busy;   /* the picture is being read and translated */
     int gen;         /* counts the readings: an answer to an older one is dropped */
@@ -887,6 +928,11 @@ static void panel_copy(void)
         mem_free(t);
         return;
     }
+    if (U.picture_result) {
+        notice_show(T(OCR_COPIED), t, 1300);
+        mem_free(t);
+        return;
+    }
     panel_hide(false);
     HWND d = ipc_find();
     DWORD daemon_pid = 0, owner_pid = 0;
@@ -935,7 +981,7 @@ static DWORD WINAPI ai_thread(void *arg)
 
 static void panel_translate(void)
 {
-    if (U.tr_busy || !U.panel)
+    if (U.tr_busy || !U.panel || U.picture_result)
         return;
     if (U.show_tr) { /* back to the text it came from */
         U.show_tr = false;
@@ -1036,33 +1082,41 @@ static void tr_free(TrJob *t)
     mem_free(t);
 }
 
+static int tr_reply(uint32_t request, const WCHAR *payload)
+{
+    HWND d = ipc_find();
+    if (!d)
+        return -1;
+    WCHAR id[16];
+    wsprintfW(id, L"%u", (unsigned)request);
+    WCHAR *argv[] = {L"_trans", id, (WCHAR *)payload};
+    Str reply = {0};
+    int code = ipc_call(d, COUNTOF(argv), argv, &reply);
+    str_free(&reply);
+    return code;
+}
+
 /* The answers go to the program that has the picture: they are drawn over it. The
  * places are in the picture's own pixels, one record per line, the text after the bar. */
-static bool tr_send(TrJob *t)
+static int tr_send(TrJob *t)
 {
     Str pay = {0};
     for (int i = 0; i < t->n; i++) {
         const OcrLine *l = &t->out.line[i];
         str_addf(&pay, L"%d,%d,%d,%d|", l->rc.left, l->rc.top, l->rc.right, l->rc.bottom);
-        Str one = {0};
         for (int k = 0; k < t->ans[i].n; k++) { /* a line break would end the record */
             WCHAR ch = t->ans[i].p[k];
-            str_addn(&one, (ch == L'\r' || ch == L'\n') ? L" " : &t->ans[i].p[k], 1);
+            if (ch == L'\r' || ch == L'\n' || ch == L'\x1E' || ch == IPC_SEP)
+                ch = L' ';
+            str_addn(&pay, &ch, 1);
         }
-        str_addn(&pay, one.p ? one.p : L"", one.n);
-        str_free(&one);
         str_add(&pay, L"\x1E");
     }
-    HWND d = ipc_find();
-    bool ok = false;
-    if (d) {
-        WCHAR *argv[2] = {L"_trans", pay.p ? pay.p : L""};
-        Str reply = {0};
-        ok = ipc_call(d, 2, argv, &reply) >= 0;
-        str_free(&reply);
-    }
+    int code = tr_reply(t->wire.request, pay.p ? pay.p : L"");
+    if (code < 0)
+        tr_reply(t->wire.request, L"");
     str_free(&pay);
-    return ok;
+    return code;
 }
 
 /* the lines are read on a thread of their own: the module takes its time */
@@ -1100,29 +1154,37 @@ static void tr_start(Wire *w)
         t->wire = *w;
         th = CreateThread(NULL, 0, trans_thread, t, 0, NULL);
     }
-    mem_free(w); /* the mapping is the thread's now */
     if (th) {
         CloseHandle(th);
+        mem_free(w); /* the mapping is the thread's now */
         U.pic_busy = true;
         SetTimer(U.hub, TIMER_SLOW, 350, NULL);
     } else {
+        tr_reply(w->request, L"");
+        job_drop(w);
+        notice_show(T(OCR_FAILED), NULL, 3000);
         tr_free(t);
     }
+}
+
+static void tr_fail(TrJob *t, const WCHAR *line, const WCHAR *why, int duration)
+{
+    U.pic_busy = false;
+    KillTimer(U.hub, TIMER_SLOW);
+    tr_reply(t->wire.request, L"");
+    notice_show(line, why, duration);
+    tr_free(t);
 }
 
 /* The lines are read: ask the service about them. */
 static void tr_read(TrJob *t)
 {
     if (!t->good) {
-        U.pic_busy = false;
-        notice_show(T(OCR_FAILED), t->why, 3000);
-        tr_free(t);
+        tr_fail(t, T(OCR_FAILED), t->why, 3000);
         return;
     }
     if (!t->out.n || !t->out.chars.p) {
-        U.pic_busy = false;
-        notice_show(T(OCR_NONE), NULL, 1300);
-        tr_free(t);
+        tr_fail(t, T(OCR_NONE), NULL, 1300);
         return;
     }
     int n = MINI(t->out.n, TR_MAX_LINES);
@@ -1130,9 +1192,7 @@ static void tr_read(TrJob *t)
     t->ask = mem_alloc((size_t)n * sizeof *t->ask);
     t->ans = mem_alloc((size_t)n * sizeof *t->ans);
     if (!t->ask || !t->ans) {
-        U.pic_busy = false;
-        notice_show(T(AI_FAILED), NULL, 3000);
-        tr_free(t);
+        tr_fail(t, T(AI_FAILED), NULL, 3000);
         return;
     }
     for (int i = 0; i < n; i++) {
@@ -1142,28 +1202,68 @@ static void tr_read(TrJob *t)
     }
     HANDLE th = CreateThread(NULL, 0, tr_ai_thread, t, 0, NULL);
     if (!th) {
-        U.pic_busy = false;
-        notice_show(T(AI_FAILED), NULL, 3000);
-        tr_free(t);
+        tr_fail(t, T(AI_FAILED), NULL, 3000);
         return;
     }
     CloseHandle(th);
     notice_show(T(AI_WORKING), NULL, 60000);
 }
 
+static void panel_place(const Wire *w);
+
+/* The same answer that went onto the canvas, without its size constraints. */
+static void tr_show(const TrJob *t)
+{
+    if (!IsWindowVisible((HWND)(UINT_PTR)t->wire.owner))
+        return;
+    Str text = {0};
+    bool complete = true;
+    for (int i = 0; i < t->n && complete; i++) {
+        if (i)
+            complete = ocr_text_append(&text, L"\r\n", 2);
+        if (complete)
+            complete = ocr_text_append(&text, t->ans[i].p, t->ans[i].n);
+    }
+    if (complete && text.n) {
+        job_drop(U.next_panel);
+        U.next_panel = NULL;
+        U.panel_generation++;
+        panel_place(&t->wire);
+        if (U.panel) {
+            U.gen++;
+            str_free(&U.tr_text);
+            str_free(&U.tr_src);
+            U.tr_text = text;
+            text = (Str){0};
+            U.show_tr = true;
+            U.picture_result = true;
+            panel_show();
+            EnableWindow(U.copy, TRUE);
+            panel_status(NULL);
+        }
+    }
+    str_free(&text);
+}
+
 /* The service has answered: the translations go to the program that has the picture. */
 static void tr_done(TrJob *t)
 {
-    U.pic_busy = false;
     if (t->code != AI_OK) {
-        notice_show(t->why[0] ? t->why : ai_why(t->code), NULL, 3000);
-        tr_free(t);
+        tr_fail(t, t->why[0] ? t->why : ai_why(t->code), NULL, 3000);
         return;
     }
-    if (tr_send(t))
+    U.pic_busy = false;
+    KillTimer(U.hub, TIMER_SLOW);
+    int code = tr_send(t);
+    if (code == EXIT_OK) {
+        tr_show(t);
         notice_show(T(AI_DONE), NULL, 1200);
-    else
+    } else if (code == EXIT_NOTHING) {
+        if (N.hwnd)
+            ShowWindow(N.hwnd, SW_HIDE);
+    } else {
         notice_show(T(AI_FAILED), NULL, 3000);
+    }
     tr_free(t);
 }
 
@@ -1292,6 +1392,7 @@ static void panel_place(const Wire *w)
     str_free(&U.md);
     U.as_table = false;
     U.show_tr = false;
+    U.picture_result = false;
     ShowWindow(U.table, SW_HIDE);
     ShowWindow(U.mark, SW_HIDE);
     ShowWindow(U.tr, SW_HIDE);
@@ -1409,6 +1510,7 @@ static void job_take(Wire *w)
     }
     if (w->op == OP_TRANS) {
         if (U.pic_busy) { /* one translation at a time: this one is not needed */
+            tr_reply(w->request, L"");
             job_drop(w);
             return;
         }

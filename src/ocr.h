@@ -57,7 +57,7 @@ void ocr_follow(void); /* the selection may have changed: read it again */
 void ocr_hide(void);   /* the capture ends or does something else */
 void ocr_copy(void);   /* the selection's text to the clipboard */
 void ocr_translate(void); /* the picture's text, translated and drawn over the picture */
-void ocr_translated(const WCHAR *payload); /* the helper's answer: the lines and their translations */
+bool ocr_translated(const WCHAR *request, const WCHAR *payload); /* accept the helper's answer for the current selection */
 /* The text of any picture. beside: where on the screen what it shows is. With an owner
  * window the text comes in the panel, beside that place and above the owner; without,
  * it goes to the clipboard. False when the module is missing (the preferences open) or the
