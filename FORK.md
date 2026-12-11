@@ -224,11 +224,11 @@ sniplite-trans\
 
 几条约定，都是为了不给你添麻烦：
 
-- **默认安装位置。** 将发布 ZIP 解压后，在解压出的 `sniplite-trans` 文件夹中用 PowerShell
-  运行 `.\install.ps1`，然后打开脚本提示的 `sniplite-trans.exe`。默认安装到 `D:\sniplite-trans`。
-  没有 D 盘，或首次安装时该位置无法写入，就使用 `%LOCALAPPDATA%\Programs\sniplite-trans`。
-  也可运行 `.\install.ps1 -Destination 'E:\Tools\sniplite-trans'` 指定目录。
-- **安装和升级保留个人数据。** 关闭目标目录中运行的程序后，用解压的新包再次运行安装脚本即可。
+- **双击安装。** 运行 `sniplite-trans-<版本>-Setup.exe`。需要离线 OCR 时，选文件名带
+  `with-OCR` 的安装程序。默认目录为 `D:\sniplite-trans`，可在向导里改选目录。
+  没有 D 盘，或首次安装时默认目录无法写入，就使用 `%LOCALAPPDATA%\Programs\sniplite-trans`。
+  安装程序目前没有代码签名，从浏览器下载后，Windows 可能会显示「未知发布者」。请先确认下载来源。
+- **安装和升级保留个人数据。** 关闭目标目录中运行的程序，再用新版安装程序安装到原目录。
   已有的 INI、备份和 OCR 模块继续沿用。曾在首选项里指定其他配置目录的用户会继续使用其指定位置。
 - **文件夹名就是软件名。** 发布包（`pack-release.ps1` 打的 zip）自带这一层，
   解压到桌面、`D:\Tools` 或任何地方，都只会多出一个 `sniplite-trans` 文件夹，
@@ -244,6 +244,9 @@ sniplite-trans\
   `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\sniplite-trans.lnk`。
 
 ## 编译
+
+运行 `build.bat` 后，将 NSIS 的 `makensis.exe` 加入 `PATH`，再运行 `.\pack-release.ps1`
+生成 ZIP 和安装程序。准备好 `build\ocr` 后，可用 `.\pack-release.ps1 -WithOcr` 打包离线 OCR。
 
 只用 MinGW-w64，不支持 MSVC（核心是 GNU as 语法的汇编）：
 

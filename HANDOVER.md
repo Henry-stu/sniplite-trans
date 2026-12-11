@@ -149,7 +149,7 @@ API Key（密码框，输入显示圆点，**从不回显已存值**，保存后
 | 版本 | sniplite-trans 1.7.6 |
 | 编译 | w64devkit 2.12.0（GCC 16.2.0 / binutils 2.47），**只用 MinGW-w64，不支持 MSVC**（核心是 GNU as 语法） |
 | 构建 | `build.bat` → `build\sniplite-trans.exe` |
-| 发布 | `pack-release.ps1` → `dist\sniplite-trans-<版本>.zip`，包内自带顶层目录（exe + LICENSE + FORK.md），**不含 ini** |
+| 发布 | `pack-release.ps1` 生成 ZIP 和可双击运行的 `Setup.exe`。打包需要 NSIS，离线版文件名带 `with-OCR`，发行件均不含 INI |
 
 ### 代码地图
 

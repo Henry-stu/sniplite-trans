@@ -10,6 +10,8 @@
 # 产物：
 #   dist\sniplite-trans\...              目录（直接可运行）
 #   dist\sniplite-trans-<版本>.zip       发布用压缩包
+#   dist\sniplite-trans-<版本>-Setup.exe 双击安装
+#   离线 ZIP 和安装程序的文件名带 -with-OCR。
 
 param([switch]$WithOcr)
 
@@ -26,6 +28,8 @@ if (-not $ver) { throw 'src\common.h 里找不到 SNIPLITE_VERSION' }
 $exe = 'build\sniplite-trans.exe'
 $cli = 'build\sniplite-trans.com'
 if (!(Test-Path $exe) -or !(Test-Path $cli)) { throw '构建产物不完整：先运行 build.bat' }
+$makensis = Get-Command makensis.exe -CommandType Application -ErrorAction SilentlyContinue
+if (!$makensis) { throw '请把 NSIS 的 makensis.exe 加入 PATH 后重新打包' }
 
 $dist = Join-Path $root 'dist'
 $stage = Join-Path $dist $AppName
@@ -56,8 +60,20 @@ if ($WithOcr) {
 }
 
 # ---- 不带 sniplite-trans.ini：由程序创建和维护，安装包只提供发行文件 ----
+$releaseName = "$AppName-$ver"
+$nsisArgs = @('/V2', '/INPUTCHARSET', 'UTF8', "/DVERSION=$ver", "/DPAYLOAD=$stage")
+if ($WithOcr) {
+    $releaseName += '-with-OCR'
+    $nsisArgs += '/DWITH_OCR'
+}
+$setupName = "$releaseName-Setup.exe"
+$setup = Join-Path $dist $setupName
+& $makensis.Source @nsisArgs "/DOUTPUT=$setup" 'res\portable-install.nsi'
+if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $setup -PathType Leaf)) {
+    throw 'NSIS 安装程序打包失败'
+}
 
-$zip = Join-Path $dist "$AppName-$ver.zip"
+$zip = Join-Path $dist "$releaseName.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
 # 压缩时把 stage 的父目录当作根，于是包里就是 sniplite-trans\...
 Compress-Archive -Path $stage -DestinationPath $zip -CompressionLevel Optimal
@@ -71,8 +87,9 @@ Write-Host ""
 Write-Host "版本     : $ver"
 Write-Host "目录     : dist\$AppName\  ($($files.Count) 个文件, $mb MB)"
 $files | ForEach-Object { Write-Host ("           " + $_.FullName.Substring($stage.Length + 1)) }
-Write-Host "压缩包   : dist\$AppName-$ver.zip  ($zipKb KB)"
+Write-Host "压缩包   : dist\$releaseName.zip  ($zipKb KB)"
+Write-Host "安装程序 : dist\$setupName"
 Write-Host ""
 Write-Host "提示：压缩包里自带 $AppName\ 这一层，用户解压到任何位置都只会多出一个同名文件夹，"
 Write-Host "      不会和已有文件混在一起。升级时把新包里的文件覆盖进旧文件夹即可，配置不受影响。"
-Write-Host "      想装到默认位置，可在解压后的文件夹里运行 .\install.ps1。"
+Write-Host "      想装到默认位置，双击 $setupName。"
