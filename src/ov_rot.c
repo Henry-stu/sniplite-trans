@@ -248,9 +248,8 @@ bool ov_rot_hit(POINT p)
 {
     if (!ov_rotate_on || ov_i32(OV_PHASE) != PH_EDIT || ov_rot_has(p) || ov_rot_label_has(p))
         return false;
-    if (ov_i32(OV_TOOL) == T_NONE)
-        return true;
-    if (!R.valid) sync_from_sel();
+    if (!ov_rot_active())
+        sync_from_sel(); /* an unrotated selection may have moved or resized */
     float lx, ly;
     to_local((float)p.x, (float)p.y, &lx, &ly);
     float cx_d = abs_f(lx) - R.w * 0.5f, cy_d = abs_f(ly) - R.h * 0.5f;
