@@ -946,7 +946,7 @@ static void page_command(HWND page, int id, int code, HWND ctl)
         GetDlgItemTextW(page, PREF_AI_URL, S.cfg.ai_url, COUNTOF(S.cfg.ai_url));
         GetDlgItemTextW(page, PREF_AI_MODEL, S.cfg.ai_model, COUNTOF(S.cfg.ai_model));
         GetDlgItemTextW(page, PREF_AI_KEY, key, COUNTOF(key));
-        if (!config_set_ai(S.cfg.ai_url, S.cfg.ai_model, key)) {
+        if (!config_set_ai(S.cfg.ai_url, S.cfg.ai_model, key[0] ? key : NULL)) {
             show_tip(GetDlgItem(page, PREF_AI_KEY), T(AI_KEY_FAILED), true);
             break;
         }
@@ -1157,6 +1157,15 @@ static void page_command(HWND page, int id, int code, HWND ctl)
         } else if (page == S.page[PG_UPDATE] && !SNIPLITE_PORTABLE) {
             S.cfg.auto_update = d.auto_update;
             CheckDlgButton(page, IDC_U_AUTO, d.auto_update ? BST_CHECKED : BST_UNCHECKED);
+        } else if (page == S.page[PG_AI]) {
+            if (!config_set_ai(d.ai_url, d.ai_model, NULL)) {
+                show_tip(ctl, T(SETTINGS_SAVE_FAILED), true);
+                return;
+            }
+            config_load(&S.cfg);
+            S.saved = S.cfg;
+            show_ai(page, false);
+            return;
         }
         apply();
         break;

@@ -371,8 +371,8 @@ sniplite-trans.exe   517,120 → 约 465 KB（−52 KB，−10%）
 
 **改动**：新增首选项页「翻译接口」，三个字段直接填：
 
-- **接口地址**：填服务根即可（`https://api.deepseek.com`），程序自动补 `/v1/chat/completions`
-- **模型**：默认 `deepseek-chat`
+- **接口地址**：默认 `https://api.deepseek.com`，程序自动补 `/v1/chat/completions`
+- **模型**：默认 `deepseek-flash`
 - **API Key**：密码框，输入显示圆点，**保存后立即清空，下次打开也不回显**
 - 写入文件时只存 DPAPI 密文，文件里永远没有明文
 

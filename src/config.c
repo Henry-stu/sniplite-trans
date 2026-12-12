@@ -150,6 +150,8 @@ void config_defaults(Config *c)
     c->auto_update = true;
     c->exit_ask = true;
     c->color_hex = true;
+    lstrcpyW(c->ai_url, L"https://api.deepseek.com");
+    lstrcpyW(c->ai_model, L"deepseek-flash");
 }
 
 void config_path(WCHAR *out, int cap) { ini_path(out, cap); }
