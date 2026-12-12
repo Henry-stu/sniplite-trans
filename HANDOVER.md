@@ -223,7 +223,7 @@ sniplite-trans.exe --settings ai
 
 1. **「关于」页的 GitHub 链接**
    `src/common.h` 的 `SNIPLITE_URL_HOST` / `SNIPLITE_URL_REPO` 目前仍指向上游，
-   发布前要改成自己的仓库地址并重新编译。
+   「关于」页指向 `Henry-stu/sniplite-trans`，修改仓库地址后需重新编译。
    （没有和 `UPDATE_REPO` 复用，是因为后者必须指向上游供 OCR 下载。）
 
 2. **旋转热区过大**

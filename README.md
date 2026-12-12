@@ -1,13 +1,19 @@
-> **这是一个修改版（fork）**，基于 [MrTangLuyao/sniplite](https://github.com/MrTangLuyao/sniplite)。
-> 它加了「截图内翻译」，去掉了录屏和几个用不上的按钮，并修了一些硌手的地方。
-> 改了什么、为什么改，见 **[FORK.md](FORK.md)**。
-> 下面的原始文档保留原样，它描述的是上游的功能集。
+# sniplite-trans
+
+基于 [MrTangLuyao/sniplite](https://github.com/MrTangLuyao/sniplite) 的 Windows x64 截图工具，支持贴图、长截图、本地文字识别和截图内翻译。[修改说明](FORK.md)
+
+从 [sniplite-trans 发布页](https://github.com/Henry-stu/sniplite-trans/releases) 下载。`Setup.exe` 可双击安装，文件名带 `with-OCR` 的版本包含离线文字识别模块。ZIP 解压后可直接运行 `sniplite-trans.exe`。安装程序目前没有数字签名，Windows 可能提示「未知发布者」。
+
+按 `F1` 拖出选区后，点工具栏的翻译图标。首次使用翻译需在「首选项 → 翻译接口」填入自己的 API Key。翻译时只向配置的服务发送识别后的文字。
+
+<details>
+<summary>上游项目说明</summary>
 
 <div align="center">
 
 <img src="pics/icon.png" width="96" alt="sniplite icon">
 
-# sniplite
+## sniplite
 
 **A tiny, fast screenshot and pin tool, with its core written in assembly**
 
@@ -197,3 +203,5 @@ sniplite itself uses nothing but the system libraries of Windows. The optional t
 - The [Microsoft Visual C++](https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files) runtime 14.51.36247 that ONNX Runtime needs (`msvcp140.dll`, `msvcp140_1.dll`, `vcruntime140.dll`, `vcruntime140_1.dll`), Copyright (c) Microsoft Corporation, not open source: redistributed under Microsoft's [license terms](https://visualstudio.microsoft.com/license-terms/)
 - The PP-OCRv6 models of [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR), Copyright (c) PaddlePaddle Authors, Apache License 2.0
 - Their ONNX form comes from [RapidOCR](https://github.com/RapidAI/RapidOCR), Apache License 2.0
+
+</details>
